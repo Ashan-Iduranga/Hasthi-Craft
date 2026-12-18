@@ -7,14 +7,18 @@ Built for the CodeAlpha internship, Task 1.
 - Frontend: React (Vite) + Tailwind CSS + React Router, in `client/`
 - Backend: Node.js + Express.js, in `server/`
 - Database: MongoDB with Mongoose
-- Auth: JWT (coming in a later step)
+- Auth: JWT (Bearer token, 7 days) with bcrypt-hashed passwords
 
-## Features (planned)
-Product listings, product details page, shopping cart, user register/login and order processing.
+## Features
+- Product listings with category filters, and a product details page
+- Shopping cart (React Context + localStorage). When you log in, the cart is saved to your account,
+  so it follows you to other devices
+- Register / log in / log out with JWT
+- Checkout with a delivery address and cash on delivery. The server checks prices and stock,
+  and takes stock away safely (two buyers can't both get the last piece)
+- My Orders list and an order details page
 
-**Done so far:** Express server, MongoDB connection, User/Product/Cart/Order models, 24-product seed,
-products API, and a React app with routing, header, footer, cart (Context + localStorage) and a Home
-page that loads products from the API.
+Delivery: LKR 450, free on orders of LKR 15,000 or more (`server/config/shipping.js`).
 
 ## Project structure
 
@@ -22,13 +26,15 @@ page that loads products from the API.
 client/                React app (Vite)
   public/images/       placeholder.svg + products/ (your product photos go here)
   src/api/             fetch helpers for the Express API
-  src/components/      Header, Footer, Layout, ProductCard, ...
-  src/context/         CartContext (cart state)
-  src/pages/           Home, ProductDetails, Cart, Login, Register, Checkout, MyOrders
+  src/components/      Header, Footer, Layout, ProductCard, FormField, RequireAuth, ...
+  src/context/         AuthContext (logged-in user), CartContext (cart + sync)
+  src/hooks/           useFetch (loading/error states), useForm (form errors)
+  src/pages/           Home, ProductDetails, Cart, Login, Register, Checkout, MyOrders, OrderDetails
 server/
-  config/db.js         MongoDB connection
+  config/              MongoDB connection, delivery charges
   models/              User, Product, Cart, Order
-  controllers/         request handlers
+  controllers/         request handlers (products, auth, cart, orders)
+  middleware/auth.js   protect: checks the login token
   routes/              /api routes
   seed/                sample products + seed script
   server.js            Express app
@@ -67,13 +73,23 @@ Open http://localhost:5173. Vite forwards every `/api` request to Express on por
 | `npm run build` | Builds the React app into `client/dist` |
 | `npm start` | Runs the server. With `NODE_ENV=production` it also serves `client/dist` |
 
-### API so far
+### API
 
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/health` | Server and database status |
 | GET | `/api/products` | All products. Optional `?category=masks` and `?featured=true` |
 | GET | `/api/products/:slug` | One product, e.g. `/api/products/raksha-wooden-mask` |
+| POST | `/api/auth/register` | `{ name, email, password }`: creates an account, returns `{ token, user }` |
+| POST | `/api/auth/login` | `{ email, password }`: returns `{ token, user }` |
+| GET | `/api/auth/me` | 🔒 The logged-in user |
+| GET | `/api/cart` | 🔒 The saved cart |
+| PUT | `/api/cart` | 🔒 `{ items: [{ product, quantity }] }`: replaces the saved cart |
+| POST | `/api/orders` | 🔒 `{ items, shippingAddress }`: places a cash-on-delivery order |
+| GET | `/api/orders/mine` | 🔒 Your orders, newest first |
+| GET | `/api/orders/:id` | 🔒 One of your orders |
+
+🔒 = send the token as `Authorization: Bearer <token>`.
 
 Categories: `masks`, `batik-handloom`, `brassware`, `wood-lacquer`, `pottery-clay`, `gifts-spices`.
 

@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
+import { useAuth } from '../context/AuthContext.jsx'
 import { CATEGORIES } from '../data/categories.js'
 
 const YEAR = new Date().getFullYear()
 
 export default function Footer() {
+  const { user } = useAuth()
   return (
     <footer className="mt-20 border-t border-line bg-sand/60">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -32,8 +34,12 @@ export default function Footer() {
           <div>
             <p className="text-sm font-semibold">Account</p>
             <ul className="mt-4 space-y-2 text-sm text-ink-soft">
-              <li><Link to="/login" className="hover:text-ink">Log in</Link></li>
-              <li><Link to="/register" className="hover:text-ink">Create account</Link></li>
+              {!user && (
+                <>
+                  <li><Link to="/login" className="hover:text-ink">Log in</Link></li>
+                  <li><Link to="/register" className="hover:text-ink">Create account</Link></li>
+                </>
+              )}
               <li><Link to="/orders" className="hover:text-ink">My orders</Link></li>
               <li><Link to="/cart" className="hover:text-ink">Cart</Link></li>
             </ul>

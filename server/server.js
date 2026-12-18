@@ -5,6 +5,9 @@ const express = require('express');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const productRoutes = require('./routes/productRoutes');
+const authRoutes = require('./routes/authRoutes');
+const cartRoutes = require('./routes/cartRoutes');
+const orderRoutes = require('./routes/orderRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -22,6 +25,9 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/products', productRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/cart', cartRoutes);
+app.use('/api/orders', orderRoutes);
 
 // Any other /api path does not exist: answer with JSON, not the React page
 app.use('/api', (req, res) => {
@@ -42,8 +48,26 @@ if (isProduction) {
 }
 
 // ---------- Error handler ----------
+// Express 5 sends errors thrown in async route handlers here automatically.
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
+  // Bad JSON in the request body
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'The request body is not valid JSON' });
+  }
+  // Mongoose checks from the models (e.g. a too-long name)
+  if (err.name === 'ValidationError') {
+    const first = Object.values(err.errors)[0];
+    return res.status(400).json({ message: first?.message || 'Invalid data' });
+  }
+  if (err.name === 'CastError') {
+    return res.status(400).json({ message: 'Invalid id' });
+  }
+  // Unique index clash, e.g. two sign-ups with the same email at the same moment
+  if (err.code === 11000) {
+    return res.status(409).json({ message: 'An account with this email already exists' });
+  }
+
   console.error(err);
   const status = err.status || 500;
   res.status(status).json({

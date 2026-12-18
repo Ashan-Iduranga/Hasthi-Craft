@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
+import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { CartIcon, CloseIcon, LampIcon, MenuIcon, UserIcon } from './Icons.jsx'
 
@@ -14,9 +15,26 @@ const navClass = ({ isActive }) =>
   }`
 
 export default function Header() {
-  const { itemCount } = useCart()
+  const { itemCount, clearCart } = useCart()
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
+
+  // The cart is saved on the server, so the browser copy is cleared on log out
+  // (the next person using this browser won't see it)
+  function handleLogout() {
+    clearCart()
+    logout()
+    closeMenu()
+    navigate('/')
+  }
+
+  const firstName = user?.name.split(' ')[0]
+  const accountLinks = user ? [] : [
+    { to: '/login', label: 'Log in' },
+    { to: '/register', label: 'Create account' },
+  ]
 
   const cartLabel = `Cart, ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`
 
@@ -43,13 +61,31 @@ export default function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1">
-          <Link
-            to="/login"
-            className="hidden items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-sand hover:text-ink sm:flex"
-          >
-            <UserIcon className="size-5" />
-            Log in
-          </Link>
+          {user ? (
+            <div className="hidden items-center gap-1 sm:flex">
+              <span className="flex items-center gap-2 px-2 text-sm text-ink-soft">
+                <UserIcon className="size-5" />
+                <span className="max-w-32 truncate" title={user.name}>
+                  Hi, {firstName}
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="min-h-11 cursor-pointer rounded-md px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-sand hover:text-ink"
+              >
+                Log out
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="hidden items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-sand hover:text-ink sm:flex"
+            >
+              <UserIcon className="size-5" />
+              Log in
+            </Link>
+          )}
 
           <Link
             to="/cart"
@@ -84,7 +120,7 @@ export default function Header() {
       {menuOpen && (
         <nav id="mobile-nav" aria-label="Mobile" className="border-t border-line md:hidden">
           <ul className="space-y-1 px-4 py-3">
-            {[...NAV_LINKS, { to: '/login', label: 'Log in' }, { to: '/register', label: 'Create account' }].map(
+            {[...NAV_LINKS, ...accountLinks].map(
               (link) => (
                 <li key={link.to}>
                   <NavLink
@@ -101,6 +137,18 @@ export default function Header() {
                   </NavLink>
                 </li>
               ),
+            )}
+            {user && (
+              <li className="mt-2 border-t border-line pt-2">
+                <p className="px-3 py-2 text-sm text-ink-soft">Logged in as {user.name}</p>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="block w-full cursor-pointer rounded-lg px-3 py-3 text-left text-base text-ink-soft hover:bg-sand"
+                >
+                  Log out
+                </button>
+              </li>
             )}
           </ul>
         </nav>

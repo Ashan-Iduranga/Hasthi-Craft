@@ -7,6 +7,8 @@ import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Checkout from './pages/Checkout.jsx'
 import MyOrders from './pages/MyOrders.jsx'
+import OrderDetails from './pages/OrderDetails.jsx'
+import RequireAuth from './components/RequireAuth.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 export default function App() {
@@ -19,8 +21,10 @@ export default function App() {
         <Route path="cart" element={<Cart />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
-        <Route path="checkout" element={<Checkout />} />
-        <Route path="orders" element={<MyOrders />} />
+        {/* These pages need a logged-in user; guests go to /login first */}
+        <Route path="checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
+        <Route path="orders" element={<RequireAuth><MyOrders /></RequireAuth>} />
+        <Route path="orders/:id" element={<RequireAuth><OrderDetails /></RequireAuth>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
