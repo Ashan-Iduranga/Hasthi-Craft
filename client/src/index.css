@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* Design tokens (Tailwind v4 reads these and makes utilities like bg-cream, text-ink) */
+@theme {
+  --font-sans: "Cabin", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Newsreader", ui-serif, Georgia, serif;
+
+  /* Warm palette: cream paper, dark teak ink, terracotta clay, brass */
+  --color-cream: #fbf7f0;
+  --color-sand: #f1e8da;
+  --color-line: #e3d6c2;
+  --color-ink: #2a1f17;
+  --color-ink-soft: #5e4d3f; /* secondary text, 7.6:1 on cream */
+  --color-clay: #9a3f1b; /* primary actions, 6.6:1 on cream */
+  --color-clay-dark: #7c3214;
+  --color-brass: #b8862b; /* decoration only, not for text */
+  --color-leaf: #3f6b45; /* in-stock / success */
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-clay;
+  }
+}
