@@ -3,8 +3,7 @@
 An online store for **Hasthi Crafts**, an invented Sri Lankan handicrafts shop (not a real business).
 Built for the CodeAlpha internship, Task 1.
 
-**Live demo:** _add your Render link here_ · Free hosting sleeps after 15 minutes without visitors,
-so the first page can take about a minute to load.
+**Live demo:** [hasthi-crafts.vercel.app](https://hasthi-crafts.vercel.app)
 
 ![Home page](docs/screenshots/home.png)
 
@@ -87,9 +86,13 @@ server/
   scripts/             makeAdmin.js (admin role), syncRatings.js (recalculate ratings)
   routes/              /api routes
   seed/                sample products + seed script
-  server.js            Express app
+  utils/background.js  runs emails after the reply (kept alive on Vercel with waitUntil)
+  app.js               Express app: security headers, routes, error handler
+  server.js            starts app.js on a port (local and Render)
+api/index.js           hands app.js to Vercel as a function
 docs/screenshots/      images used in this README
-render.yaml            settings for deploying on Render
+vercel.json            settings for deploying on Vercel
+render.yaml            settings for deploying on Render (the other option)
 ```
 
 ## Setup
@@ -162,20 +165,35 @@ Products used to have made-up ratings in the seed. Run `npm run seed` (fresh sta
 | `npm run build` | Builds the React app into `client/dist` |
 | `npm start` | Runs the server. With `NODE_ENV=production` it also serves `client/dist` |
 
-## Deploying (free): MongoDB Atlas + Render
+## Deploying (free): MongoDB Atlas + Vercel
 
-One free Render web service runs Express, which also serves the built React app. The database is a
-free MongoDB Atlas cluster.
+The live site runs on Vercel's free Hobby plan: Vercel's CDN serves the built React app, and every
+`/api` request goes to one Vercel Function running the Express app (`api/index.js`). The database is
+a free MongoDB Atlas cluster. `render.yaml` is kept as a second option (a Render web service, below).
 
 **1. Database (MongoDB Atlas)**
 1. Create a free **M0** cluster at mongodb.com/atlas.
 2. **Database Access**: add a user just for this app with a strong password and the
    "Read and write to any database" role.
-3. **Network Access**: add `0.0.0.0/0` (Render's free plan has no fixed IP address).
+3. **Network Access**: add `0.0.0.0/0` (free Vercel and Render plans have no fixed IP address).
 4. **Connect** → **Drivers**: copy the connection string, put in the password, and add the database
    name before the `?`: `mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/hasthi_crafts?...`
 
-**2. Web service (Render)**
+**2a. Vercel (used for the live site)**
+1. Push this repo to GitHub, then in Vercel: **Add New** → **Project** → import the repo. `vercel.json`
+   holds the build settings, the `/api` routing and the security headers, so leave the defaults.
+2. **Settings** → **Environment Variables** (Production):
+   - `MONGODB_URI`: the Atlas string from step 1
+   - `JWT_SECRET`: 32+ random characters, e.g. from
+     `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
+   - `NODE_ENV`: `production`, `JWT_EXPIRES_IN`: `7d`
+   - `SITE_URL`: the Vercel address, e.g. `https://hasthi-crafts.vercel.app`
+   - `MAIL_FROM` and `RESEND_API_KEY`: optional; leave the key out to send no emails
+3. Redeploy, then open `https://<your-app>.vercel.app/api/health`: it should say `"db":"connected"`.
+
+Login rate limits are counted per server instance, so on Vercel they are looser than on one server.
+
+**2b. Or Render**
 1. Push this repo to GitHub.
 2. In Render: **New** → **Blueprint** → pick the repo. Render reads `render.yaml`, makes a random
    `JWT_SECRET`, and asks for:

@@ -1,5 +1,6 @@
 const { sendEmail, escapeHtml } = require('./mailer');
 const { buildInvoicePdf, loadInvoiceProducts, invoiceFileName } = require('./invoicePdf');
+const { runInBackground } = require('./background');
 
 // Emails customers get about their order:
 //   placed     -> confirmation with the PDF invoice attached
@@ -131,12 +132,8 @@ function cancelledEmail(order, user, cancelledBy) {
   return { subject: `Order ${number} is cancelled`, html, text };
 }
 
-// Runs a send in the background and logs (never throws) when it fails
-function inBackground(label, task) {
-  Promise.resolve()
-    .then(task)
-    .catch((error) => console.error(`[order email] ${label} failed:`, error.message));
-}
+// Runs a send after the reply and logs (never throws) when it fails
+const inBackground = (label, task) => runInBackground(`order email ${label}`, task);
 
 // After checkout: confirmation with the invoice attached
 function emailOrderPlaced(order, user) {

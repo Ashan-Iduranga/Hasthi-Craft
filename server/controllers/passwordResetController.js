@@ -4,6 +4,7 @@ const ResetCode = require('../models/ResetCode');
 const { signToken } = require('../utils/token');
 const { sendEmail, resetCodeEmail } = require('../utils/mailer');
 const { publicUser } = require('./authController');
+const { runInBackground } = require('../utils/background');
 
 const CODE_MINUTES = 10; // how long a code works
 const RESEND_SECONDS = 60; // wait before another code can be sent
@@ -30,7 +31,7 @@ async function forgotPassword(req, res) {
   }
 
   res.json({ message: SENT_MESSAGE, resendAfter: RESEND_SECONDS });
-  sendResetCode(email).catch((err) => console.error('Reset code failed:', err.message));
+  runInBackground('reset code', () => sendResetCode(email));
 }
 
 async function sendResetCode(email) {
