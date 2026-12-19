@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
+const { lowStockFilter, soldOutFilter } = require('../config/stock');
 const { CATEGORIES } = require('../models/Product');
 const Order = require('../models/Order');
 const Cart = require('../models/Cart');
@@ -102,6 +103,9 @@ async function listProducts(req, res) {
   const filter = {};
   if (req.query.status === 'active') filter.isActive = { $ne: false };
   if (req.query.status === 'archived') filter.isActive = false;
+  // Stock alerts: products still in the shop that are low or sold out
+  if (req.query.status === 'low') Object.assign(filter, lowStockFilter);
+  if (req.query.status === 'soldout') Object.assign(filter, soldOutFilter);
 
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 60) : '';
   if (q) {

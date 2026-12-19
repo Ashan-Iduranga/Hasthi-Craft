@@ -24,6 +24,16 @@ const shippingAddressSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// One entry per status the order has been in, with when it happened.
+// Customers see this as the tracker on their order page.
+const statusStepSchema = new mongoose.Schema(
+  {
+    status: { type: String, required: true },
+    at: { type: Date, required: true },
+  },
+  { _id: false }
+);
+
 const orderSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -45,6 +55,7 @@ const orderSchema = new mongoose.Schema(
       enum: ['pending', 'processing', 'shipped', 'delivered', 'cancelled'],
       default: 'pending',
     },
+    statusHistory: { type: [statusStepSchema], default: [] },
   },
   { timestamps: true }
 );

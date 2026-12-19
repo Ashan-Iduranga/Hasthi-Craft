@@ -4,6 +4,8 @@ const Product = require('../models/Product');
 const Cart = require('../models/Cart');
 const { shippingFor } = require('../config/shipping');
 const { readAddress } = require('../utils/address');
+const { sendInvoice } = require('../utils/invoicePdf');
+const { emailOrderPlaced, emailOrderUpdate } = require('../utils/orderEmails');
 
 // Turns the request's item list into [{ productId, quantity }], joining repeats.
 // Returns null if the list is unusable.
@@ -106,6 +108,7 @@ async function createOrder(req, res) {
       shippingFee,
       totalAmount: itemsTotal + shippingFee,
       paymentMethod: 'cash_on_delivery',
+      statusHistory: [{ status: 'pending', at: new Date() }],
     });
   } catch (err) {
     await releaseStock(lines);
@@ -114,6 +117,9 @@ async function createOrder(req, res) {
 
   // The order is placed, so the saved cart starts empty again
   await Cart.updateOne({ user: req.user._id }, { $set: { items: [] } });
+
+  // Confirmation email with the PDF invoice (sent in the background)
+  emailOrderPlaced(order, req.user);
 
   res.status(201).json(order);
 }
@@ -134,4 +140,48 @@ async function getOrderById(req, res) {
   res.json(order);
 }
 
-module.exports = { createOrder, getMyOrders, getOrderById };
+// POST /api/orders/:id/cancel
+// Customers can cancel only while the order is still "pending" (not yet being packed).
+// The stock goes back to the shop.
+async function cancelOrder(req, res) {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ message: 'Order not found' });
+  }
+  // Only changes the order if it is still pending, so a customer and an admin
+  // acting at the same moment can't both put the stock back
+  const order = await Order.findOneAndUpdate(
+    { _id: req.params.id, user: req.user._id, status: 'pending' },
+    { $set: { status: 'cancelled' }, $push: { statusHistory: { status: 'cancelled', at: new Date() } } },
+    { returnDocument: 'after' }
+  );
+
+  if (!order) {
+    const existing = await Order.findOne({ _id: req.params.id, user: req.user._id }).select('status');
+    if (!existing) return res.status(404).json({ message: 'Order not found' });
+    if (existing.status === 'cancelled') {
+      return res.status(409).json({ message: 'This order is already cancelled.' });
+    }
+    return res.status(409).json({
+      message: 'This order is already being packed or on its way, so it can’t be cancelled here. Please contact us.',
+    });
+  }
+
+  await Promise.all(
+    order.items.map((item) => Product.updateOne({ _id: item.product }, { $inc: { stock: item.quantity } }))
+  );
+  emailOrderUpdate(order, req.user, { cancelledBy: 'customer' });
+
+  res.json(order);
+}
+
+// GET /api/orders/:id/invoice  (PDF download, only for the customer who placed it)
+async function getInvoice(req, res) {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ message: 'Order not found' });
+  }
+  const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
+  if (!order) return res.status(404).json({ message: 'Order not found' });
+  await sendInvoice(res, order);
+}
+
+module.exports = { createOrder, getMyOrders, getOrderById, getInvoice, cancelOrder };

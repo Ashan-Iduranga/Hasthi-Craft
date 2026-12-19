@@ -128,4 +128,27 @@ async function deleteReview(req, res) {
   res.json({ message: 'Review deleted', _id: review._id, summary });
 }
 
-module.exports = { listReviews, createReview, updateReview, deleteReview, shortName };
+// GET /api/reviews/recent  (public)
+// Good recent reviews for the home page: 4 or 5 stars, products still in the shop
+async function recentReviews(req, res) {
+  const reviews = await Review.find({ rating: { $gte: 4 } })
+    .sort({ createdAt: -1 })
+    .limit(20)
+    .populate('user', 'name')
+    .populate('product', 'name slug isActive');
+  const shown = reviews
+    .filter((r) => r.product && r.product.isActive !== false)
+    .slice(0, 3)
+    .map((r) => ({
+      _id: r._id,
+      rating: r.rating,
+      title: r.title,
+      comment: r.comment,
+      author: r.user?.name ? shortName(r.user.name) : 'Former customer',
+      createdAt: r.createdAt,
+      product: { name: r.product.name, slug: r.product.slug },
+    }));
+  res.json({ reviews: shown });
+}
+
+module.exports = { listReviews, createReview, updateReview, deleteReview, recentReviews, shortName };

@@ -10,12 +10,19 @@ const resend = apiKey ? new Resend(apiKey) : null;
 // delivers to the email address of your Resend account.
 const FROM = process.env.MAIL_FROM || 'Hasthi Crafts <onboarding@resend.dev>';
 
-async function sendEmail({ to, subject, html, text }) {
+// attachments: optional [{ filename, content: Buffer }] (e.g. the PDF invoice)
+async function sendEmail({ to, subject, html, text, attachments }) {
   if (!resend) {
-    console.log(`\n[email not sent: RESEND_API_KEY is not set]\nTo: ${to}\nSubject: ${subject}\n${text}\n`);
+    // On a live site the logs are kept by the host: never write codes or addresses there
+    if (process.env.NODE_ENV === 'production') {
+      console.warn(`[email not sent: RESEND_API_KEY is not set] "${subject}"`);
+      return;
+    }
+    const files = attachments?.length ? `\nAttachments: ${attachments.map((a) => a.filename).join(', ')}` : '';
+    console.log(`\n[email not sent: RESEND_API_KEY is not set]\nTo: ${to}\nSubject: ${subject}${files}\n${text}\n`);
     return;
   }
-  const { error } = await resend.emails.send({ from: FROM, to: [to], subject, html, text });
+  const { error } = await resend.emails.send({ from: FROM, to: [to], subject, html, text, attachments });
   if (error) throw new Error(`Resend: ${error.message}`);
 }
 
@@ -45,4 +52,4 @@ function resetCodeEmail({ name, code, minutes }) {
   return { subject: 'Your Hasthi Crafts password reset code', html, text };
 }
 
-module.exports = { sendEmail, resetCodeEmail };
+module.exports = { sendEmail, resetCodeEmail, escapeHtml };

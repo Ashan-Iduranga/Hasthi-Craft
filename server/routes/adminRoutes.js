@@ -10,6 +10,7 @@ const router = express.Router();
 router.use(protect, adminOnly);
 
 router.get('/summary', orders.getSummary);
+router.get('/stock-alerts', orders.getStockAlerts);
 
 router.get('/products', products.listProducts);
 router.post('/products', products.createProduct);
@@ -19,6 +20,7 @@ router.delete('/products/:id', products.deleteProduct);
 
 router.get('/orders', orders.listOrders);
 router.get('/orders/:id', orders.getOrder);
+router.get('/orders/:id/invoice', orders.getInvoice);
 router.patch('/orders/:id/status', orders.updateStatus);
 
 module.exports = router;
