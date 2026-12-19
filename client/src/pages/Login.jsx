@@ -38,7 +38,7 @@ export default function Login() {
   return (
     <AuthCard
       title="Welcome back"
-      subtitle={from === '/checkout' ? 'Log in to finish your order.' : 'Log in to see your orders and saved cart.'}
+      subtitle={from === '/checkout' ? 'Log in to finish your order.' : 'Log in to see your orders, cart and wishlist.'}
       footer={
         <>
           New to Hasthi Crafts?{' '}
@@ -51,7 +51,18 @@ export default function Login() {
       <FormAlert message={serverError} />
       <form noValidate onSubmit={handleSubmit} className="space-y-5">
         <FormField label="Email" type="email" autoComplete="email" required {...field('email')} />
-        <FormField label="Password" type="password" autoComplete="current-password" required {...field('password')} />
+        <div>
+          <FormField label="Password" type="password" autoComplete="current-password" required {...field('password')} />
+          <p className="mt-2 text-right text-sm">
+            <Link
+              to="/forgot-password"
+              state={{ from, email: values.email.trim() }}
+              className="font-medium text-clay underline-offset-4 hover:underline"
+            >
+              Forgot your password?
+            </Link>
+          </p>
+        </div>
         <SubmitButton busy={busy} busyLabel="Logging in">
           Log in
         </SubmitButton>

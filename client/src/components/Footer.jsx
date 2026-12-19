@@ -40,7 +40,9 @@ export default function Footer() {
                   <li><Link to="/register" className="hover:text-ink">Create account</Link></li>
                 </>
               )}
+              <li><Link to="/account" className="hover:text-ink">Your account</Link></li>
               <li><Link to="/orders" className="hover:text-ink">My orders</Link></li>
+              <li><Link to="/wishlist" className="hover:text-ink">Wishlist</Link></li>
               <li><Link to="/cart" className="hover:text-ink">Cart</Link></li>
             </ul>
           </div>

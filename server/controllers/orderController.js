@@ -3,8 +3,7 @@ const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Cart = require('../models/Cart');
 const { shippingFor } = require('../config/shipping');
-
-const clean = (value) => (typeof value === 'string' ? value.trim() : '');
+const { readAddress } = require('../utils/address');
 
 // Turns the request's item list into [{ productId, quantity }], joining repeats.
 // Returns null if the list is unusable.
@@ -23,29 +22,6 @@ function readItems(rawItems) {
   return [...quantities].map(([productId, quantity]) => ({ productId, quantity }));
 }
 
-// Checks the delivery address. Returns { address } or { error }.
-function readAddress(raw = {}) {
-  const address = {
-    fullName: clean(raw.fullName),
-    line1: clean(raw.line1),
-    city: clean(raw.city),
-    postalCode: clean(raw.postalCode),
-    // Keep digits and a leading +, so "077 123 4567" becomes "0771234567"
-    phone: clean(raw.phone).replace(/[\s-]/g, ''),
-  };
-
-  if (!address.fullName || !address.line1 || !address.city) {
-    return { error: 'Please fill in your name, address and city' };
-  }
-  if (!/^\d{5}$/.test(address.postalCode)) {
-    return { error: 'Postal code must be 5 digits' };
-  }
-  if (!/^(\+94|0)\d{9}$/.test(address.phone)) {
-    return { error: 'Enter a Sri Lankan phone number, e.g. 077 123 4567' };
-  }
-  return { address };
-}
-
 // Takes stock away for each item, but only if enough is left.
 // If any item fails, the stock already taken is put back, so a failed
 // order never leaves the shop with missing stock.
@@ -55,7 +31,7 @@ async function reserveStock(lines) {
     const updated = await Product.findOneAndUpdate(
       { _id: line.product._id, stock: { $gte: line.quantity } },
       { $inc: { stock: -line.quantity } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!updated) {
       await releaseStock(reserved);
@@ -89,7 +65,8 @@ async function createOrder(req, res) {
   const lines = [];
   for (const item of items) {
     const product = byId.get(item.productId);
-    if (!product) {
+    // Deleted or archived by an admin
+    if (!product || product.isActive === false) {
       return res.status(409).json({ message: 'An item in your cart is no longer sold. Please remove it.' });
     }
     if (product.stock < item.quantity) {

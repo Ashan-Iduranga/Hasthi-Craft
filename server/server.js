@@ -8,6 +8,10 @@ const productRoutes = require('./routes/productRoutes');
 const authRoutes = require('./routes/authRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const orderRoutes = require('./routes/orderRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+const reviewRoutes = require('./routes/reviewRoutes');
+const wishlistRoutes = require('./routes/wishlistRoutes');
+const profileRoutes = require('./routes/profileRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -28,6 +32,10 @@ app.use('/api/products', productRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/wishlist', wishlistRoutes);
+app.use('/api/profile', profileRoutes);
 
 // Any other /api path does not exist: answer with JSON, not the React page
 app.use('/api', (req, res) => {
@@ -65,7 +73,8 @@ app.use((err, req, res, next) => {
   }
   // Unique index clash, e.g. two sign-ups with the same email at the same moment
   if (err.code === 11000) {
-    return res.status(409).json({ message: 'An account with this email already exists' });
+    const message = err.keyPattern?.email ? 'An account with this email already exists' : 'This already exists';
+    return res.status(409).json({ message });
   }
 
   console.error(err);

@@ -28,11 +28,20 @@ export default function useForm(initialValues, fieldRules) {
     setSubmitted(true)
     const firstBad = Object.keys(fieldRules).find((name) => errors[name])
     if (firstBad) {
-      form?.elements.namedItem(firstBad)?.focus()
+      // A group of radio buttons comes back as a list: focus its first button
+      const target = form?.elements.namedItem(firstBad)
+      ;(target instanceof RadioNodeList ? target[0] : target)?.focus()
       return false
     }
     return true
   }
 
-  return { values, field, checkAll }
+  // Replace all values at once (e.g. picking a saved address) and hide old errors
+  function reset(nextValues) {
+    setValues(nextValues)
+    setTouched({})
+    setSubmitted(false)
+  }
+
+  return { values, field, checkAll, reset }
 }

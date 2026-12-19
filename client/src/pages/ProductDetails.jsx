@@ -10,7 +10,10 @@ import ErrorMessage from '../components/ErrorMessage.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import QuantityStepper from '../components/QuantityStepper.jsx'
-import { CheckIcon, ChevronRightIcon, HandIcon, StarIcon, TruckIcon } from '../components/Icons.jsx'
+import { CheckIcon, ChevronRightIcon, HandIcon, TruckIcon } from '../components/Icons.jsx'
+import ReviewsSection from '../components/reviews/ReviewsSection.jsx'
+import SaveButton from '../components/wishlist/SaveButton.jsx'
+import { Stars } from '../components/reviews/Stars.jsx'
 
 export default function ProductDetails() {
   const { slug } = useParams()
@@ -44,6 +47,8 @@ function ProductView({ product }) {
   const { addToCart, quantityOf } = useCart()
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
+  // Updated by the reviews section when a review is added, edited or deleted
+  const [rating, setRating] = useState({ average: product.rating, count: product.numReviews })
 
   const inCart = quantityOf(product._id)
   const canAdd = Math.max(product.stock - inCart, 0)
@@ -105,13 +110,21 @@ function ProductView({ product }) {
               {product.name}
             </h1>
 
-            <div className="mt-3 flex items-center gap-1.5 text-sm text-ink-soft">
-              <StarIcon className="size-4 text-brass" />
-              <span>
-                {product.rating.toFixed(1)}
-                <span className="sr-only"> out of 5</span> · {product.numReviews} reviews
-              </span>
-            </div>
+            <a
+              href="#reviews"
+              className="mt-3 flex w-fit items-center gap-2 text-sm text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+            >
+              {rating.count > 0 ? (
+                <>
+                  <Stars rating={rating.average} />
+                  <span>
+                    {rating.average.toFixed(1)} · {rating.count} {rating.count === 1 ? 'review' : 'reviews'}
+                  </span>
+                </>
+              ) : (
+                'No reviews yet. Write the first one'
+              )}
+            </a>
 
             <p className="mt-5 text-3xl font-semibold tabular-nums">{formatLKR(product.price)}</p>
 
@@ -163,6 +176,8 @@ function ProductView({ product }) {
               </div>
             </div>
 
+            <SaveButton product={product} variant="full" className="mt-1" />
+
             <ul className="mt-4 space-y-3 rounded-xl bg-sand/60 p-5 text-sm text-ink-soft">
               <li className="flex gap-3">
                 <HandIcon className="size-5 shrink-0 text-clay" />
@@ -177,6 +192,11 @@ function ProductView({ product }) {
           </div>
         </div>
       </div>
+
+      <ReviewsSection
+        slug={product.slug}
+        onSummary={(summary) => setRating({ average: summary.average, count: summary.count })}
+      />
 
       <RelatedProducts category={product.category} excludeId={product._id} />
     </>

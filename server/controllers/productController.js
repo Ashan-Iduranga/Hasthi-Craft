@@ -4,7 +4,8 @@ const { CATEGORIES } = require('../models/Product');
 // GET /api/products?category=masks&featured=true
 async function getProducts(req, res, next) {
   try {
-    const filter = {};
+    // Archived products are hidden ($ne also matches products saved before isActive existed)
+    const filter = { isActive: { $ne: false } };
     const { category, featured } = req.query;
 
     if (category) {
@@ -26,7 +27,7 @@ async function getProducts(req, res, next) {
 // GET /api/products/:slug
 async function getProductBySlug(req, res, next) {
   try {
-    const product = await Product.findOne({ slug: req.params.slug.toLowerCase() });
+    const product = await Product.findOne({ slug: req.params.slug.toLowerCase(), isActive: { $ne: false } });
     if (!product) {
       return res.status(404).json({ message: 'Product not found' });
     }

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
-import { CartIcon, CloseIcon, LampIcon, MenuIcon, UserIcon } from './Icons.jsx'
+import { useWishlist } from '../context/WishlistContext.jsx'
+import { CartIcon, CloseIcon, HeartIcon, LampIcon, MenuIcon, UserIcon } from './Icons.jsx'
 
 const NAV_LINKS = [
   { to: '/', label: 'Shop', end: true },
@@ -17,6 +18,7 @@ const navClass = ({ isActive }) =>
 export default function Header() {
   const { itemCount, clearCart } = useCart()
   const { user, logout } = useAuth()
+  const { count: savedCount } = useWishlist()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
@@ -31,12 +33,15 @@ export default function Header() {
   }
 
   const firstName = user?.name.split(' ')[0]
-  const accountLinks = user ? [] : [
+  // Admins get an extra link to the shop admin
+  const navLinks = user?.role === 'admin' ? [...NAV_LINKS, { to: '/admin', label: 'Admin' }] : NAV_LINKS
+  const accountLinks = user ? [{ to: '/account', label: 'Your account' }] : [
     { to: '/login', label: 'Log in' },
     { to: '/register', label: 'Create account' },
   ]
 
   const cartLabel = `Cart, ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`
+  const wishlistLabel = user ? `Wishlist, ${savedCount} saved` : 'Wishlist'
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-cream/95 backdrop-blur-sm">
@@ -50,7 +55,7 @@ export default function Header() {
 
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-1">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <li key={link.to}>
                 <NavLink to={link.to} end={link.end} className={navClass}>
                   {link.label}
@@ -63,12 +68,20 @@ export default function Header() {
         <div className="ml-auto flex items-center gap-1">
           {user ? (
             <div className="hidden items-center gap-1 sm:flex">
-              <span className="flex items-center gap-2 px-2 text-sm text-ink-soft">
+              <NavLink
+                to="/account"
+                className={({ isActive }) =>
+                  `flex min-h-11 items-center gap-2 rounded-md px-2 text-sm transition-colors hover:bg-sand hover:text-ink ${
+                    isActive ? 'text-clay' : 'text-ink-soft'
+                  }`
+                }
+              >
                 <UserIcon className="size-5" />
-                <span className="max-w-32 truncate" title={user.name}>
+                <span className="max-w-32 truncate" title={`${user.name}: your account`}>
                   Hi, {firstName}
                 </span>
-              </span>
+                <span className="sr-only">(your account)</span>
+              </NavLink>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -86,6 +99,19 @@ export default function Header() {
               Log in
             </Link>
           )}
+
+          <Link
+            to="/wishlist"
+            aria-label={wishlistLabel}
+            className="relative flex size-11 items-center justify-center rounded-md text-ink-soft transition-colors hover:bg-sand hover:text-ink"
+          >
+            <HeartIcon />
+            {user && savedCount > 0 && (
+              <span className="absolute top-1 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-xs font-semibold text-white tabular-nums">
+                {savedCount > 99 ? '99+' : savedCount}
+              </span>
+            )}
+          </Link>
 
           <Link
             to="/cart"
@@ -120,7 +146,7 @@ export default function Header() {
       {menuOpen && (
         <nav id="mobile-nav" aria-label="Mobile" className="border-t border-line md:hidden">
           <ul className="space-y-1 px-4 py-3">
-            {[...NAV_LINKS, ...accountLinks].map(
+            {[...navLinks, ...accountLinks].map(
               (link) => (
                 <li key={link.to}>
                   <NavLink

@@ -42,6 +42,7 @@ async function request(path, { body, headers, ...options } = {}) {
     if (res.status === 401 && token && onUnauthorized) onUnauthorized()
     const error = new Error(data?.message || `Request failed (${res.status})`)
     error.status = res.status
+    error.data = data // extra details from the server, e.g. { field, expired }
     throw error
   }
   return data
@@ -64,6 +65,8 @@ export function getProduct(slug, options) {
 export const registerUser = (details) => request('/auth/register', { method: 'POST', body: details })
 export const loginUser = (details) => request('/auth/login', { method: 'POST', body: details })
 export const getMe = (options) => request('/auth/me', options)
+export const requestResetCode = (email) => request('/auth/forgot-password', { method: 'POST', body: { email } })
+export const resetPassword = (details) => request('/auth/reset-password', { method: 'POST', body: details })
 
 // ---------- Saved cart (logged-in users) ----------
 // The server only needs product ids and quantities
@@ -78,3 +81,45 @@ export const placeOrder = (items, shippingAddress) =>
   request('/orders', { method: 'POST', body: { ...toCartPayload(items), shippingAddress } })
 export const getMyOrders = (options) => request('/orders/mine', options)
 export const getOrder = (id, options) => request(`/orders/${encodeURIComponent(id)}`, options)
+
+// ---------- Admin (needs an admin account) ----------
+const query = (params) => {
+  const search = new URLSearchParams(Object.entries(params).filter(([, value]) => value))
+  return search.size ? `?${search}` : ''
+}
+export const getAdminSummary = (options) => request('/admin/summary', options)
+export const getAdminProducts = ({ status, q } = {}, options) => request(`/admin/products${query({ status, q })}`, options)
+export const getAdminProduct = (id, options) => request(`/admin/products/${encodeURIComponent(id)}`, options)
+export const createProduct = (details) => request('/admin/products', { method: 'POST', body: details })
+export const updateProduct = (id, changes) =>
+  request(`/admin/products/${encodeURIComponent(id)}`, { method: 'PATCH', body: changes })
+export const deleteProduct = (id) => request(`/admin/products/${encodeURIComponent(id)}`, { method: 'DELETE' })
+export const getAdminOrders = ({ status, page } = {}, options) =>
+  request(`/admin/orders${query({ status, page: page > 1 ? page : '' })}`, options)
+export const getAdminOrder = (id, options) => request(`/admin/orders/${encodeURIComponent(id)}`, options)
+export const updateOrderStatus = (id, status) =>
+  request(`/admin/orders/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: { status } })
+
+// ---------- Reviews ----------
+export const getReviews = (slug, options) => request(`/products/${encodeURIComponent(slug)}/reviews`, options)
+export const addReview = (slug, details) =>
+  request(`/products/${encodeURIComponent(slug)}/reviews`, { method: 'POST', body: details })
+export const editReview = (id, details) => request(`/reviews/${encodeURIComponent(id)}`, { method: 'PATCH', body: details })
+export const removeReview = (id) => request(`/reviews/${encodeURIComponent(id)}`, { method: 'DELETE' })
+
+// ---------- Wishlist (logged-in users) ----------
+export const getWishlist = (options) => request('/wishlist', options)
+export const saveToWishlist = (productId, note) => request('/wishlist', { method: 'POST', body: { productId, note } })
+export const updateWishlistNote = (productId, note) =>
+  request(`/wishlist/${encodeURIComponent(productId)}`, { method: 'PATCH', body: { note } })
+export const removeFromWishlist = (productId) =>
+  request(`/wishlist/${encodeURIComponent(productId)}`, { method: 'DELETE' })
+
+// ---------- Profile (logged-in users) ----------
+export const updateProfile = (details) => request('/profile', { method: 'PATCH', body: details })
+export const changePassword = (details) => request('/profile/password', { method: 'PUT', body: details })
+export const getAddresses = (options) => request('/profile/addresses', options)
+export const addAddress = (address) => request('/profile/addresses', { method: 'POST', body: address })
+export const updateAddress = (id, changes) =>
+  request(`/profile/addresses/${encodeURIComponent(id)}`, { method: 'PATCH', body: changes })
+export const deleteAddress = (id) => request(`/profile/addresses/${encodeURIComponent(id)}`, { method: 'DELETE' })

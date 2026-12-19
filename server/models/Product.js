@@ -27,11 +27,15 @@ const productSchema = new mongoose.Schema(
     // Town or region known for this craft, e.g. Ambalangoda
     origin: { type: String, trim: true },
     featured: { type: Boolean, default: false },
+    // Soft delete: archived products (false) are hidden from the shop but
+    // stay in the database, so past orders and the admin panel still find them
+    isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
 
 productSchema.index({ category: 1 });
+productSchema.index({ isActive: 1 });
 
 module.exports = mongoose.model('Product', productSchema);
 module.exports.CATEGORIES = CATEGORIES;

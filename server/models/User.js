@@ -1,6 +1,18 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
+// A saved delivery address. Same fields as an order's address, plus an
+// optional label ("Home", "Office") and whether it is picked first at checkout.
+const addressSchema = new mongoose.Schema({
+  label: { type: String, trim: true, maxlength: 30, default: '' },
+  fullName: { type: String, required: true, trim: true, maxlength: 60 },
+  line1: { type: String, required: true, trim: true, maxlength: 120 },
+  city: { type: String, required: true, trim: true, maxlength: 60 },
+  postalCode: { type: String, required: true, trim: true },
+  phone: { type: String, required: true, trim: true },
+  isDefault: { type: Boolean, default: false },
+});
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -29,6 +41,11 @@ const userSchema = new mongoose.Schema(
       enum: ['customer', 'admin'],
       default: 'customer',
     },
+    // Up to 5 saved delivery addresses (see controllers/profileController.js)
+    addresses: { type: [addressSchema], default: [] },
+    // Goes up by one when the password changes. Every login token carries the
+    // number it was made with, so older tokens (other devices) stop working.
+    tokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

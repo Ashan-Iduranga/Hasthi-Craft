@@ -51,6 +51,13 @@ export function AuthProvider({ children }) {
       status,
       login: (details) => signIn(loginUser, details),
       register: (details) => signIn(registerUser, details),
+      // After the profile page changes the name or email
+      updateUser: (nextUser) => setUser(nextUser),
+      // After a password change: the server sends a new token (older ones stop working)
+      replaceToken: (token, nextUser) => {
+        setToken(token)
+        setUser(nextUser)
+      },
       logout,
     }
   }, [user, status, logout])

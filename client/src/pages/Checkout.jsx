@@ -1,23 +1,18 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { placeOrder } from '../api/client.js'
+import { addAddress, getAddresses, placeOrder } from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
+import useFetch from '../hooks/useFetch.js'
 import useForm from '../hooks/useForm.js'
 import { formatLKR } from '../utils/format.js'
 import { shippingFor } from '../utils/shipping.js'
-import { rules } from '../utils/validation.js'
+import { addressFields, addressRules } from '../utils/address.js'
 import { FormAlert, SubmitButton } from '../components/AuthCard.jsx'
-import FormField from '../components/FormField.jsx'
+import AddressFields, { AddressLines } from '../components/AddressFields.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 
-const fieldRules = {
-  fullName: rules.required('full name'),
-  line1: rules.required('address'),
-  city: rules.required('city'),
-  postalCode: rules.postalCode,
-  phone: rules.phone,
-}
+const MAX_ADDRESSES = 5
 
 export default function Checkout() {
   const { user } = useAuth()
@@ -26,10 +21,18 @@ export default function Checkout() {
 
   const { values, field, checkAll } = useForm(
     { fullName: user.name, line1: '', city: '', postalCode: '', phone: '' },
-    fieldRules,
+    addressRules,
   )
   const [busy, setBusy] = useState(false)
   const [serverError, setServerError] = useState('')
+
+  // Saved addresses (the default comes first). If loading fails, the form still works.
+  const saved = useFetch((signal) => getAddresses({ signal }), 'checkout-addresses')
+  const addresses = saved.data?.addresses ?? []
+  const [picked, setPicked] = useState(null) // address id or 'new'; null = the default
+  const choice = picked ?? (addresses[0]?._id || 'new')
+  const chosenAddress = addresses.find((a) => a._id === choice)
+  const [saveNew, setSaveNew] = useState(true)
 
   if (items.length === 0) {
     return (
@@ -50,11 +53,17 @@ export default function Checkout() {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!checkAll(e.currentTarget)) return
+    // A saved address was checked when it was saved; only a new one needs checking here
+    if (!chosenAddress && !checkAll(e.currentTarget)) return
     setBusy(true)
     setServerError('')
     try {
-      const order = await placeOrder(items, values)
+      const address = chosenAddress ? addressFields(chosenAddress) : values
+      const order = await placeOrder(items, address)
+      // Saving the new address is a bonus: a failure here must not spoil the order
+      if (!chosenAddress && saveNew && addresses.length < MAX_ADDRESSES) {
+        await addAddress(values).catch(() => {})
+      }
       navigate(`/orders/${order._id}`, { replace: true, state: { justPlaced: true } })
       clearCart()
     } catch (error) {
@@ -81,43 +90,64 @@ export default function Checkout() {
 
           <fieldset>
             <legend className="font-display text-xl font-semibold">Delivery address</legend>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <FormField
-                label="Full name"
-                autoComplete="name"
-                required
-                className="sm:col-span-2"
-                {...field('fullName')}
-              />
-              <FormField
-                label="Address"
-                autoComplete="street-address"
-                placeholder="No. 12, Temple Road"
-                required
-                className="sm:col-span-2"
-                {...field('line1')}
-              />
-              <FormField label="City" autoComplete="address-level2" placeholder="Kandy" required {...field('city')} />
-              <FormField
-                label="Postal code"
-                autoComplete="postal-code"
-                inputMode="numeric"
-                maxLength={5}
-                placeholder="20000"
-                required
-                {...field('postalCode')}
-              />
-              <FormField
-                label="Phone"
-                type="tel"
-                autoComplete="tel"
-                placeholder="077 123 4567"
-                hint="The courier calls this number before delivery."
-                required
-                className="sm:col-span-2"
-                {...field('phone')}
-              />
-            </div>
+
+            {saved.status === 'loading' && <p className="mt-4 text-sm text-ink-soft">Loading your saved addresses…</p>}
+
+            {/* Saved addresses as choices; the last choice opens the form */}
+            {addresses.length > 0 && (
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {[...addresses, { _id: 'new' }].map((address) => {
+                  const selected = choice === address._id
+                  return (
+                    <label
+                      key={address._id}
+                      className={`flex cursor-pointer gap-3 rounded-xl border-2 bg-white p-4 transition-colors ${
+                        selected ? 'border-clay' : 'border-line hover:border-ink-soft/40'
+                      } has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-clay/35`}
+                    >
+                      <input
+                        type="radio"
+                        name="address-choice"
+                        value={address._id}
+                        checked={selected}
+                        onChange={() => setPicked(address._id)}
+                        className="mt-1 size-4 shrink-0 accent-clay"
+                      />
+                      {address._id === 'new' ? (
+                        <span>
+                          <span className="block font-medium">A different address</span>
+                          <span className="block text-sm text-ink-soft">Type a new delivery address.</span>
+                        </span>
+                      ) : (
+                        <span className="min-w-0 text-sm">
+                          <span className="mb-1 block text-base font-medium">{address.label || 'Saved address'}</span>
+                          <span className="block text-ink-soft">
+                            <AddressLines address={address} />
+                          </span>
+                        </span>
+                      )}
+                    </label>
+                  )
+                })}
+              </div>
+            )}
+
+            {choice === 'new' && saved.status !== 'loading' && (
+              <div className="mt-5">
+                <AddressFields field={field} />
+                {addresses.length < MAX_ADDRESSES && (
+                  <label className="mt-5 flex cursor-pointer items-center gap-3 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={saveNew}
+                      onChange={(e) => setSaveNew(e.target.checked)}
+                      className="size-4 accent-clay"
+                    />
+                    Save this address to my account for next time
+                  </label>
+                )}
+              </div>
+            )}
           </fieldset>
 
           <fieldset className="mt-10">

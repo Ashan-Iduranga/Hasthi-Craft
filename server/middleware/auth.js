@@ -27,6 +27,11 @@ async function protect(req, res, next) {
     if (!user) {
       return res.status(401).json({ message: 'Please log in to continue' });
     }
+    // A password change raises tokenVersion, which logs out every older session.
+    // Tokens made before this feature have no "v": they count as version 0.
+    if ((payload.v ?? 0) !== (user.tokenVersion ?? 0)) {
+      return res.status(401).json({ message: 'Your password was changed. Please log in again.' });
+    }
     req.user = user;
     next();
   } catch (error) {

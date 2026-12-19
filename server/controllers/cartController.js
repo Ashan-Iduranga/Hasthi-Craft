@@ -3,11 +3,11 @@ const Cart = require('../models/Cart');
 const Product = require('../models/Product');
 
 // Sends the cart in the same shape the React cart uses, with current
-// prices and stock from the database. Removed products are left out.
+// prices and stock from the database. Deleted and archived products are left out.
 function toClientItems(cart) {
   if (!cart) return [];
   return cart.items
-    .filter((item) => item.product)
+    .filter((item) => item.product && item.product.isActive !== false)
     .map(({ product, quantity }) => ({
       _id: product._id,
       slug: product.slug,
@@ -42,13 +42,16 @@ async function saveCart(req, res) {
     quantities.set(id, Math.min((quantities.get(id) || 0) + quantity, 99));
   }
 
-  const existing = await Product.find({ _id: { $in: [...quantities.keys()] } }).select('_id');
+  const existing = await Product.find({
+    _id: { $in: [...quantities.keys()] },
+    isActive: { $ne: false },
+  }).select('_id');
   const items = existing.map((p) => ({ product: p._id, quantity: quantities.get(String(p._id)) }));
 
   const cart = await Cart.findOneAndUpdate(
     { user: req.user._id },
     { $set: { items } },
-    { new: true, upsert: true }
+    { returnDocument: 'after', upsert: true }
   ).populate('items.product');
 
   res.json({ items: toClientItems(cart) });

@@ -8,11 +8,12 @@ const STYLES = {
   cancelled: { label: 'Cancelled', className: 'bg-red-100 text-red-800' },
 }
 
-export default function OrderStatus({ status }) {
+// label: optional text to show instead of the customer-facing one (the admin panel uses plain names)
+export default function OrderStatus({ status, label }) {
   const style = STYLES[status] ?? { label: status, className: 'bg-sand text-ink' }
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${style.className}`}>
-      {style.label}
+    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${style.className}`}>
+      {label ?? style.label}
     </span>
   )
 }

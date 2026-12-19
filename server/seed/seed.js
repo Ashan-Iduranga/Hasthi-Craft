@@ -1,7 +1,7 @@
 // Fill the database with the sample products.
 //   npm run seed          -> deletes all products, then inserts the 24 seed products
 //   npm run seed:destroy  -> only deletes all products
-// Users, carts and orders are not touched.
+// Reviews and wishlist items are deleted too (they belong to the old products). Users, carts and orders are not touched.
 
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env'), quiet: true });
@@ -9,6 +9,8 @@ require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env'), quiet
 const mongoose = require('mongoose');
 const connectDB = require('../config/db');
 const Product = require('../models/Product');
+const Review = require('../models/Review');
+const WishlistItem = require('../models/WishlistItem');
 const products = require('./products');
 
 async function run() {
@@ -17,7 +19,9 @@ async function run() {
 
   try {
     const { deletedCount } = await Product.deleteMany({});
-    console.log(`Removed ${deletedCount} existing products`);
+    const { deletedCount: reviewCount } = await Review.deleteMany({});
+    const { deletedCount: savedCount } = await WishlistItem.deleteMany({});
+    console.log(`Removed ${deletedCount} existing products, ${reviewCount} reviews and ${savedCount} wishlist items`);
 
     if (!destroyOnly) {
       const inserted = await Product.insertMany(products);

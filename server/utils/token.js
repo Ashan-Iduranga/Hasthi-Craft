@@ -9,9 +9,10 @@ function getSecret() {
   return secret;
 }
 
-// Creates a login token that holds only the user's id
-function signToken(userId) {
-  return jwt.sign({ sub: String(userId) }, getSecret(), {
+// Creates a login token that holds the user's id and token version
+// (see tokenVersion in models/User.js)
+function signToken(userId, version = 0) {
+  return jwt.sign({ sub: String(userId), v: version }, getSecret(), {
     algorithm: ALGORITHM,
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });
