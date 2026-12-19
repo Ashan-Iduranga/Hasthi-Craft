@@ -1,0 +1,34 @@
+# Render Blueprint: one free web service runs the Express API and serves the built React app.
+# In Render: New > Blueprint > pick this repo. It asks for the values marked "sync: false".
+# The database is a free MongoDB Atlas cluster (see "Deploying" in README.md).
+services:
+  - type: web
+    name: hasthi-crafts
+    runtime: node
+    plan: free
+    # Vite is a dev package, so the client install must include dev packages
+    buildCommand: npm ci && npm ci --prefix client --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # A random secret for login tokens, made by Render (never commit a real one)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      # Atlas connection string, e.g. mongodb+srv://user:password@cluster.mongodb.net/hasthi_crafts
+      - key: MONGODB_URI
+        sync: false
+      # The site's own address, for the "View your order" link in emails,
+      # e.g. https://hasthi-crafts.onrender.com
+      - key: SITE_URL
+        sync: false
+      # Optional: leave empty to send no emails
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        value: Hasthi Crafts <onboarding@resend.dev>

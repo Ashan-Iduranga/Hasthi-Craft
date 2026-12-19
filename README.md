@@ -3,38 +3,63 @@
 An online store for **Hasthi Crafts**, an invented Sri Lankan handicrafts shop (not a real business).
 Built for the CodeAlpha internship, Task 1.
 
+**Live demo:** _add your Render link here_ · Free hosting sleeps after 15 minutes without visitors,
+so the first page can take about a minute to load.
+
+![Home page](docs/screenshots/home.png)
+
+| Shop on a phone | Order tracking | PDF invoice |
+|---|---|---|
+| ![Shop on a phone, grid view](docs/screenshots/shop-phone.png) | ![Order page with the tracker](docs/screenshots/order-tracking.png) | ![Invoice PDF](docs/screenshots/invoice.png) |
+
+![Admin dashboard with stock alerts](docs/screenshots/admin-dashboard.png)
+
 **Stack**
-- Frontend: React (Vite) + Tailwind CSS + React Router, in `client/`
-- Backend: Node.js + Express.js, in `server/`
+- Frontend: React 19 (Vite) + Tailwind CSS 4 + React Router, in `client/`
+- Backend: Node.js + Express 5, in `server/`
 - Database: MongoDB with Mongoose
 - Auth: JWT (Bearer token, 7 days) with bcrypt-hashed passwords
 
 ## Features
-- Product listings with category filters, and a product details page
-- Shopping cart (React Context + localStorage). When you log in, the cart is saved to your account,
-  so it follows you to other devices
+
+**Shopping**
+- Home page with the crafts, the shop's story and the full collection
+- Category filters, a **sort menu** (featured, price, rating, newest) and a **Grid / List switch**
+  (two columns on phones; your choice is remembered)
+- Search, product pages with a photo zoom, and "You may also like"
+- Cart drawer and cart page (React Context + localStorage). When you log in, the cart is saved to your
+  account, so it follows you to other devices
+- **Pop-up notes** (Sonner) for things like logging in and out, a session running out, and saving to
+  the wishlist
+
+**Accounts**
 - Register / log in / log out with JWT
-- **Forgot password**: a 6-digit code is emailed (with Resend); it works for 10 minutes, once,
-  and for 5 tries. The right code sets a new password and logs you in (other devices are logged out)
-- Checkout with a delivery address and cash on delivery. The server checks prices and stock,
-  and takes stock away safely (two buyers can't both get the last piece)
-- My Orders list and an order details page
-- **Product reviews**: logged-in customers rate a product (1–5 stars) and write a review, then edit
-  or delete it. The average, the review count and the "5 star … 1 star" bars update straight away.
-  One review per customer per product; buyers get a "Bought this" badge; reviews can be filtered
-  by stars; admins can remove any review
-- **Wishlist with private notes**: a heart on every product saves it to your account (so it follows
-  you to other devices). The Wishlist page shows price and stock, adds to the cart, removes with
-  Undo, and lets you write a private note on each piece (e.g. "for Amma's birthday")
+- **Forgot password**: a 6-digit code is emailed (with Resend). It works for 10 minutes, once, and
+  for 5 tries. The right code sets a new password and logs you in (other devices are logged out)
 - **Your account** (`/account`): change your name and email (a new email needs your current
-  password), change your password (this logs out your other devices), and keep up to 5 delivery
-  addresses. Checkout lets you pick a saved address or type a new one and save it for next time
-- **Admin panel** (`/admin`, admin accounts only):
-  - Dashboard: sales, orders waiting to be packed, low-stock products, recent orders
-  - Products: add, edit, search, archive (soft delete: hidden from the shop, kept for old orders),
-    restore, and delete (only if never ordered)
-  - Orders: filter by status, view any order, move it pending → processing → shipped → delivered,
-    or cancel it (the items go back into stock)
+  password), change your password, and keep up to 5 delivery addresses
+- **Wishlist with private notes**: a heart on every product saves it to your account; the Wishlist
+  page shows price and stock, adds to the cart, removes with Undo, and keeps a private note per piece
+
+**Orders**
+- Checkout with a delivery address and cash on delivery. The server checks prices and stock, and
+  takes stock away safely (two buyers can't both get the last piece)
+- **Order tracking**: each order page shows Order received → Being packed → On the way → Delivered,
+  with the date and time of every step
+- **Cancel an order** yourself while it is still "Order received" (the pieces go back into stock)
+- **PDF invoice** download from the order page and My orders (made on the server with PDFKit)
+- **Emails** (Resend): an order confirmation **with the PDF invoice attached**, and an email when the
+  order is delivered or cancelled
+- **Product reviews**: 1–5 stars with a title and comment; edit or delete your own; a "Bought this"
+  badge for buyers; filter by stars; admins can remove any review
+
+**Admin panel** (`/admin`, admin accounts only)
+- Dashboard: sales, orders waiting to be packed, recent orders, and **stock alerts** (a banner when
+  products are sold out or have 5 or fewer left, and a count badge on the Products tab)
+- Products: add, edit, search, filter (in the shop, archived, low stock, sold out), archive (hidden
+  from the shop but kept for old orders), restore, and delete (only if never ordered)
+- Orders: filter by status, view any order, download its invoice, move it pending → processing →
+  shipped → delivered, or cancel it (the items go back into stock)
 
 Delivery: LKR 450, free on orders of LKR 15,000 or more (`server/config/shipping.js`).
 
@@ -42,25 +67,29 @@ Delivery: LKR 450, free on orders of LKR 15,000 or more (`server/config/shipping
 
 ```
 client/                React app (Vite)
-  public/images/       placeholder.svg + products/ (your product photos go here)
+  public/images/       product photos, home banner, story photos, placeholder.svg
   src/api/             fetch helpers for the Express API
-  src/components/      Header, Footer, Layout, ProductCard, FormField, AddressFields, RequireAuth, ...
-  src/context/         AuthContext (logged-in user), CartContext (cart + sync), WishlistContext
-  src/hooks/           useFetch (loading/error states), useForm (form errors)
-  src/pages/           Home, ProductDetails, Cart, Wishlist, Login, Register, Checkout, MyOrders, OrderDetails
+  src/components/      Header, Footer, ProductCard, OrderTracker, InvoiceButton, ...
+    cart/  product/  search/  shop/  reviews/  wishlist/
+  src/context/         AuthContext, CartContext (cart + sync), CartUIContext, WishlistContext
+  src/hooks/           useFetch (loading/error states), useForm, useActiveSection
+  src/pages/           Home, ProductDetails, Cart, Checkout, MyOrders, OrderDetails, Account, ...
   src/pages/admin/     Dashboard, Products, ProductForm, Orders, OrderDetail (loaded only for admins)
 server/
-  config/              MongoDB connection, delivery charges, order status steps
-  models/              User, Product, Cart, Order
-  controllers/         request handlers (products, auth, cart, orders, reviews, wishlist, admin)
-  utils/ratings.js     works out a product's average rating and star counts from its reviews
+  config/              MongoDB connection, delivery charges, order status steps, low-stock limit
+  models/              User, Product, Cart, Order, Review, WishlistItem, ResetCode
+  controllers/         request handlers (products, auth, password reset, cart, orders, reviews, ...)
+  middleware/          auth.js (checks the login token), admin.js (admins only), rateLimits.js
+  utils/invoicePdf.js  draws the PDF invoice (invoiceArt.js holds its decorations)
+  utils/orderEmails.js order confirmation / delivered / cancelled emails
+  utils/mailer.js      sends email with Resend (or prints it in the console while developing)
   utils/address.js     checks a delivery address (used by checkout and saved addresses)
-  utils/mailer.js      sends email with Resend (or prints it in the console when no API key is set)
-  middleware/          auth.js (protect: checks the login token), admin.js (adminOnly)
   scripts/             makeAdmin.js (admin role), syncRatings.js (recalculate ratings)
   routes/              /api routes
   seed/                sample products + seed script
   server.js            Express app
+docs/screenshots/      images used in this README
+render.yaml            settings for deploying on Render
 ```
 
 ## Setup
@@ -84,17 +113,21 @@ npm run dev
 
 Open http://localhost:5173. Vite forwards every `/api` request to Express on port 5000.
 
-### Sending email (forgot password)
+### Sending email
 
-Emails are sent with [Resend](https://resend.com) (free plan, 100 emails a day).
+Emails (password reset codes, order confirmations with the invoice, delivered and cancelled notices)
+are sent with [Resend](https://resend.com) (free plan, 100 emails a day).
 
 1. Sign up at resend.com and create an API key (**API Keys** → **Create API key**, "Sending access").
 2. Put it in `.env` as `RESEND_API_KEY=re_...` and restart the server.
 3. Without your own domain, keep `MAIL_FROM` as `onboarding@resend.dev`. Resend then only delivers to
    the email address you signed up with, which is fine for testing. To email any customer, verify a
    domain in Resend (**Domains**) and set `MAIL_FROM=Hasthi Crafts <shop@your-domain.com>`.
+4. Set `SITE_URL` to the site's address (e.g. `http://localhost:5173`), used for the "View your
+   order" button in emails.
 
-Without `RESEND_API_KEY`, nothing is sent: the email (with the code) is printed in the server console.
+Without `RESEND_API_KEY`, nothing is sent. While developing, the email (with any code) is printed in
+the server console; in production only its subject is logged.
 
 ### Making an admin
 
@@ -104,8 +137,8 @@ Sign up on the site, then give that account the admin role:
 npm run make-admin -- you@example.com
 ```
 
-Log in again (or reload) and an **Admin** link appears in the header. To turn an admin back into a
-customer: `npm run make-admin -- you@example.com --remove`.
+Log in again (or reload) and **Shop admin** appears in the account menu (on phones, in the ☰ menu).
+To turn an admin back into a customer: `npm run make-admin -- you@example.com --remove`.
 
 Note: `npm run seed` replaces **all** products, including ones you added or edited in the admin panel,
 and deletes all reviews and wishlist items.
@@ -129,12 +162,67 @@ Products used to have made-up ratings in the seed. Run `npm run seed` (fresh sta
 | `npm run build` | Builds the React app into `client/dist` |
 | `npm start` | Runs the server. With `NODE_ENV=production` it also serves `client/dist` |
 
-### API
+## Deploying (free): MongoDB Atlas + Render
+
+One free Render web service runs Express, which also serves the built React app. The database is a
+free MongoDB Atlas cluster.
+
+**1. Database (MongoDB Atlas)**
+1. Create a free **M0** cluster at mongodb.com/atlas.
+2. **Database Access**: add a user just for this app with a strong password and the
+   "Read and write to any database" role.
+3. **Network Access**: add `0.0.0.0/0` (Render's free plan has no fixed IP address).
+4. **Connect** → **Drivers**: copy the connection string, put in the password, and add the database
+   name before the `?`: `mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/hasthi_crafts?...`
+
+**2. Web service (Render)**
+1. Push this repo to GitHub.
+2. In Render: **New** → **Blueprint** → pick the repo. Render reads `render.yaml`, makes a random
+   `JWT_SECRET`, and asks for:
+   - `MONGODB_URI`: the Atlas string from step 1
+   - `SITE_URL`: the Render address, e.g. `https://hasthi-crafts.onrender.com` (you can fill it in
+     after the first deploy shows the address)
+   - `RESEND_API_KEY`: optional; leave empty to send no emails
+3. Wait for the deploy, then open `https://<your-app>.onrender.com/api/health`: it should say
+   `"db":"connected"`.
+
+**3. Products and an admin account**
+
+From your computer, point the scripts at Atlas once (this doesn't change your `.env`):
+
+```bash
+# macOS / Linux / Git Bash
+MONGODB_URI="<your Atlas string>" npm run seed
+# then sign up on the live site, and:
+MONGODB_URI="<your Atlas string>" npm run make-admin -- you@example.com
+```
+
+```powershell
+# Windows PowerShell
+$env:MONGODB_URI = "<your Atlas string>"; npm run seed
+$env:MONGODB_URI = "<your Atlas string>"; npm run make-admin -- you@example.com
+Remove-Item Env:MONGODB_URI   # back to the .env database
+```
+
+Use a strong password for the admin account on the live site.
+
+## Security
+
+- Passwords are hashed with bcrypt; reset codes are stored only as a hash, work once, for 10 minutes
+  and 5 tries (each try is counted in one database step, so guesses sent all at once can't get more)
+- Login, sign-up and password-reset routes are rate limited per IP address (`server/middleware/rateLimits.js`)
+- Security headers with Helmet, including a Content Security Policy (only the site's own scripts run)
+- In production the server refuses to start with a weak or example `JWT_SECRET`
+- "Forgot password" answers the same way whether or not an email has an account
+- Every order, invoice, review, wishlist item and address is checked to belong to the logged-in user;
+  prices and stock always come from the database, never from the browser
+
+## API
 
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/health` | Server and database status |
-| GET | `/api/products` | All products. Optional `?category=masks` and `?featured=true` |
+| GET | `/api/products` | Products. Optional `?category=masks`, `?featured=true`, `?q=`, `?sort=`, `?limit=` |
 | GET | `/api/products/:slug` | One product, e.g. `/api/products/raksha-wooden-mask` |
 | POST | `/api/auth/register` | `{ name, email, password }`: creates an account, returns `{ token, user }` |
 | POST | `/api/auth/login` | `{ email, password }`: returns `{ token, user }` |
@@ -149,10 +237,11 @@ Products used to have made-up ratings in the seed. Run `npm run seed` (fresh sta
 | DELETE | `/api/profile/addresses/:id` | 🔒 Deletes an address (the next one becomes the default) |
 | GET | `/api/cart` | 🔒 The saved cart |
 | PUT | `/api/cart` | 🔒 `{ items: [{ product, quantity }] }`: replaces the saved cart |
-| POST | `/api/orders` | 🔒 `{ items, shippingAddress }`: places a cash-on-delivery order |
+| POST | `/api/orders` | 🔒 `{ items, shippingAddress }`: places a cash-on-delivery order (and emails the invoice) |
 | GET | `/api/orders/mine` | 🔒 Your orders, newest first |
-| GET | `/api/orders/:id` | 🔒 One of your orders |
-
+| GET | `/api/orders/:id` | 🔒 One of your orders, with its `statusHistory` |
+| GET | `/api/orders/:id/invoice` | 🔒 Your order's PDF invoice (download) |
+| POST | `/api/orders/:id/cancel` | 🔒 Cancels your order while it is still pending (otherwise 409); restocks the items |
 | GET | `/api/products/:slug/reviews` | Reviews (newest first) and `summary: { average, count, breakdown }` |
 | POST | `/api/products/:slug/reviews` | 🔒 `{ rating, title?, comment }` adds your review (one per product, otherwise 409) |
 | PATCH | `/api/reviews/:id` | 🔒 Changes your own review |
@@ -161,14 +250,16 @@ Products used to have made-up ratings in the seed. Run `npm run seed` (fresh sta
 | POST | `/api/wishlist` | 🔒 `{ productId, note? }` saves a product (saving it again is fine) |
 | PATCH | `/api/wishlist/:productId` | 🔒 `{ note }` changes the note (empty removes it) |
 | DELETE | `/api/wishlist/:productId` | 🔒 Takes a product off your list |
-| GET | `/api/admin/summary` | 🛠 Dashboard numbers |
-| GET | `/api/admin/products` | 🛠 All products, including archived. Optional `?status=active\|archived` and `?q=` |
+| GET | `/api/admin/summary` | 🛠 Dashboard numbers, including low-stock and sold-out counts |
+| GET | `/api/admin/stock-alerts` | 🛠 `{ low, soldOut, limit }` for the Products tab badge |
+| GET | `/api/admin/products` | 🛠 All products. Optional `?status=active\|archived\|low\|soldout` and `?q=` |
 | POST | `/api/admin/products` | 🛠 Adds a product (the slug is made from the name) |
 | GET | `/api/admin/products/:id` | 🛠 One product |
 | PATCH | `/api/admin/products/:id` | 🛠 Changes any fields. `{ isActive: false }` archives, `true` restores |
 | DELETE | `/api/admin/products/:id` | 🛠 Deletes a product that was never ordered (otherwise 409) |
 | GET | `/api/admin/orders` | 🛠 All orders, 20 per page. Optional `?status=` and `?page=` |
 | GET | `/api/admin/orders/:id` | 🛠 Any order, with the customer's name and email |
+| GET | `/api/admin/orders/:id/invoice` | 🛠 Any order's PDF invoice |
 | PATCH | `/api/admin/orders/:id/status` | 🛠 `{ status }`: next step only; cancelling restocks the items |
 
 🔒 = send the token as `Authorization: Bearer <token>`. Tokens carry a version number: changing the
@@ -176,6 +267,22 @@ password raises it, so tokens made before the change answer 401.
 🛠 = admin only: the token must belong to an account with the admin role (otherwise 403).
 
 Categories: `masks`, `batik-handloom`, `brassware`, `wood-lacquer`, `pottery-clay`, `gifts-spices`.
+
+## Packages
+
+Free, open-source packages beyond React, Express and Mongoose:
+
+| Package | Used for |
+|---|---|
+| `pdfkit` | Drawing the PDF invoice on the server |
+| `@fontsource/gilda-display`, `@fontsource/jost`, `@fontsource/pinyon-script` | Fonts inside the invoice |
+| `resend` | Sending email |
+| `helmet`, `express-rate-limit` | Security headers and login/reset rate limits |
+| `bcryptjs`, `jsonwebtoken` | Password hashing and login tokens |
+| `sonner` | Pop-up notes in the browser |
+| `motion` | Animations (menus, cart drawer, page sections) |
+
+The site's own fonts (Newsreader and Cabin) load from Google Fonts.
 
 ## Product photos
 
