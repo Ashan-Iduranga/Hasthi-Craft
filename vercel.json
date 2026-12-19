@@ -6,11 +6,11 @@
   "outputDirectory": "client/dist",
   "functions": {
     "api/index.js": {
-      "includeFiles": "{client/public/images/**,node_modules/@fontsource/**}"
+      "includeFiles": "{client/public/images/**,node_modules/@fontsource/**,node_modules/pdfkit/js/data/**,node_modules/pdfkit/js/standard-fonts/**}"
     }
   },
   "rewrites": [
-    { "source": "/api/:path*", "destination": "/api" },
+    { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
