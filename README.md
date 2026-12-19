@@ -292,7 +292,7 @@ Free, open-source packages beyond React, Express and Mongoose:
 
 | Package | Used for |
 |---|---|
-| `pdfkit` | Drawing the PDF invoice on the server |
+| `pdfkit` | Drawing the PDF invoice on the server. Pinned to 0.20.2: newer versions load ES-module-only packages with `require()`, which Vercel Functions refuse |
 | `@fontsource/gilda-display`, `@fontsource/jost`, `@fontsource/pinyon-script` | Fonts inside the invoice |
 | `resend` | Sending email |
 | `helmet`, `express-rate-limit` | Security headers and login/reset rate limits |

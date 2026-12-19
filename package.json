@@ -28,7 +28,7 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
-    "pdfkit": "^0.21.0",
+    "pdfkit": "0.20.2",
     "resend": "^6.50.0"
   },
   "devDependencies": {
