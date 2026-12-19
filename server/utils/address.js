@@ -5,7 +5,8 @@ const clean = (value) => (typeof value === 'string' ? value.trim() : '');
 
 const LIMITS = { label: 30, fullName: 60, line1: 120, city: 60 };
 
-function readAddress(raw = {}, { withLabel = false } = {}) {
+function readAddress(raw, { withLabel = false } = {}) {
+  if (!raw || typeof raw !== 'object') raw = {}; // missing or not an object: "please fill in" below
   const address = {
     fullName: clean(raw.fullName),
     line1: clean(raw.line1),

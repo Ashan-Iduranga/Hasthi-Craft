@@ -20,20 +20,26 @@ const sameHash = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffe
 const SENT_MESSAGE = `If an account uses this email, we've sent it a 6-digit code. The code works for ${CODE_MINUTES} minutes.`;
 
 // POST /api/auth/forgot-password  { email }
+// Answers straight away with the same message whether or not the email has an
+// account; the code is made and emailed afterwards. So neither the reply nor
+// how long it takes shows who has an account here.
 async function forgotPassword(req, res) {
   const email = clean(req.body?.email).toLowerCase();
   if (!/^\S+@\S+\.\S+$/.test(email)) {
     return res.status(400).json({ message: 'Enter an email like name@example.com' });
   }
 
+  res.json({ message: SENT_MESSAGE, resendAfter: RESEND_SECONDS });
+  sendResetCode(email).catch((err) => console.error('Reset code failed:', err.message));
+}
+
+async function sendResetCode(email) {
   const user = await User.findOne({ email });
-  if (!user) return res.json({ message: SENT_MESSAGE, resendAfter: RESEND_SECONDS });
+  if (!user) return;
 
   // Asked again too soon: keep the code already sent (stops email flooding)
   const existing = await ResetCode.findOne({ user: user._id });
-  if (existing && Date.now() - existing.sentAt.getTime() < RESEND_SECONDS * 1000) {
-    return res.json({ message: SENT_MESSAGE, resendAfter: RESEND_SECONDS });
-  }
+  if (existing && Date.now() - existing.sentAt.getTime() < RESEND_SECONDS * 1000) return;
 
   // 6 random digits from a secure random source, e.g. "048213"
   const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
@@ -46,13 +52,10 @@ async function forgotPassword(req, res) {
   try {
     await sendEmail({ to: user.email, ...resetCodeEmail({ name: user.name, code, minutes: CODE_MINUTES }) });
   } catch (err) {
-    // Don't leave a code behind that the user never received
+    // Don't leave a code behind that the user never received: they can simply ask again
     await ResetCode.deleteOne({ user: user._id });
-    console.error('Reset email failed:', err.message);
-    return res.status(503).json({ message: "We couldn't send the email right now. Please try again in a few minutes." });
+    throw err;
   }
-
-  res.json({ message: SENT_MESSAGE, resendAfter: RESEND_SECONDS });
 }
 
 // POST /api/auth/reset-password  { email, code, newPassword }
@@ -73,28 +76,40 @@ async function resetPassword(req, res) {
   }
 
   const expiredMessage = 'This code has expired or was already used. Ask for a new one.';
+  const tooManyMessage = 'Too many wrong codes. Ask for a new one.';
   const user = await User.findOne({ email });
-  const saved = user && (await ResetCode.findOne({ user: user._id }));
-  // The TTL index removes old codes within about a minute; check the time too
-  if (!saved || saved.expiresAt.getTime() < Date.now()) {
-    return res.status(400).json({ message: expiredMessage, field: 'code', expired: true });
+
+  // Use up one try BEFORE checking the code, in a single database step. Guesses
+  // sent all at once then each take their own try, so no one gets more than 5.
+  // (The TTL index removes old codes within about a minute; the time is checked too.)
+  const saved =
+    user &&
+    (await ResetCode.findOneAndUpdate(
+      { user: user._id, expiresAt: { $gt: new Date() }, attempts: { $lt: MAX_ATTEMPTS } },
+      { $inc: { attempts: 1 } },
+      { returnDocument: 'after' }
+    ));
+  if (!saved) {
+    // Either there is no usable code, or its tries are used up
+    const spent = user && (await ResetCode.findOneAndDelete({ user: user._id, attempts: { $gte: MAX_ATTEMPTS } }));
+    return res.status(400).json({ message: spent ? tooManyMessage : expiredMessage, field: 'code', expired: true });
   }
 
   if (!sameHash(saved.codeHash, hashCode(code))) {
-    saved.attempts += 1;
     const left = MAX_ATTEMPTS - saved.attempts;
     if (left <= 0) {
-      await saved.deleteOne();
-      return res.status(400).json({ message: 'Too many wrong codes. Ask for a new one.', field: 'code', expired: true });
+      await ResetCode.deleteOne({ _id: saved._id });
+      return res.status(400).json({ message: tooManyMessage, field: 'code', expired: true });
     }
-    await saved.save();
     return res.status(400).json({
       message: `That code isn't right. You have ${left} ${left === 1 ? 'try' : 'tries'} left.`,
       field: 'code',
     });
   }
 
-  await saved.deleteOne(); // a code works only once
+  // A code works only once: if two right guesses arrive together, only one deletes it
+  const used = await ResetCode.findOneAndDelete({ _id: saved._id });
+  if (!used) return res.status(400).json({ message: expiredMessage, field: 'code', expired: true });
   user.password = newPassword; // hashed by the pre-save hook
   user.tokenVersion = (user.tokenVersion ?? 0) + 1; // log out every other device
   await user.save();
