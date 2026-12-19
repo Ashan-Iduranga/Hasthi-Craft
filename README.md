@@ -93,38 +93,16 @@ Open http://localhost:5173. Vite forwards every `/api` request to Express on por
 
 Categories: `masks`, `batik-handloom`, `brassware`, `wood-lacquer`, `pottery-clay`, `gifts-spices`.
 
-## Images still needed
+## Product photos
 
-The seed data points every product at `/images/products/<slug>.jpg`. These photos are **not added yet**.
-Until they are, the site shows `client/public/images/placeholder.svg` instead.
+All 24 products have a square JPG in `client/public/images/products/` (named `<slug>.jpg`), and the
+home page banner is `client/public/images/hero.jpg`.
 
-Put each photo in `client/public/images/products/` with exactly this file name.
-Suggested format: square, 800 × 800 px, JPG, under 200 KB. Use your own photos or ones you are
-allowed to use (check the licence).
+- 8 photos (the banner and 7 products) come from Wikimedia Commons under free licenses (CC0, CC BY,
+  CC BY-SA). Their credits are on the site's **Photo credits** page (`/credits`, data in
+  `client/src/data/photoCredits.js`).
+- The rest were added by the project owner.
 
-| # | File to add in `client/public/images/products/` | Product |
-|---|---|---|
-| 1 | `raksha-wooden-mask.jpg` | Raksha Wooden Mask |
-| 2 | `kolam-dancer-mask.jpg` | Kolam Dancer Mask |
-| 3 | `mini-wall-mask-set.jpg` | Mini Wall Mask Set (3) |
-| 4 | `raksha-mask-keychain.jpg` | Raksha Mask Keychain |
-| 5 | `batik-cotton-sarong.jpg` | Batik Cotton Sarong |
-| 6 | `peacock-batik-wall-hanging.jpg` | Peacock Batik Wall Hanging |
-| 7 | `handloom-cushion-covers.jpg` | Handloom Cushion Covers (Pair) |
-| 8 | `handloom-table-runner.jpg` | Handloom Table Runner |
-| 9 | `five-wick-pahana-oil-lamp.jpg` | Five-Wick Pahana Oil Lamp |
-| 10 | `brass-elephant-figurine.jpg` | Brass Elephant Figurine |
-| 11 | `engraved-brass-tray.jpg` | Engraved Brass Tray |
-| 12 | `brass-temple-bell.jpg` | Brass Temple Bell |
-| 13 | `kandyan-lacquerware-box.jpg` | Kandyan Lacquerware Box |
-| 14 | `carved-wooden-elephant.jpg` | Carved Wooden Elephant |
-| 15 | `jak-wood-serving-bowl.jpg` | Jak Wood Serving Bowl |
-| 16 | `dumbara-woven-mat.jpg` | Dumbara Woven Mat |
-| 17 | `clay-curry-pot.jpg` | Clay Curry Pot (Chatty) |
-| 18 | `hand-painted-clay-vase.jpg` | Hand-Painted Clay Vase |
-| 19 | `terracotta-oil-lamp-set.jpg` | Terracotta Oil Lamp Set (4) |
-| 20 | `clay-water-jug-kalaya.jpg` | Clay Water Jug (Kalaya) |
-| 21 | `ceylon-tea-gift-pack.jpg` | Ceylon Tea Gift Pack |
-| 22 | `wooden-spice-box.jpg` | Wooden Spice Box |
-| 23 | `coconut-shell-bowl-set.jpg` | Coconut Shell Bowl Set (2) |
-| 24 | `palm-leaf-storage-basket.jpg` | Palm Leaf Storage Basket |
+To replace a photo, save a square JPG (up to 800 × 800 px, under 200 KB) with the same file name.
+If it comes from somewhere that requires credit, add it to `photoCredits.js`.
+If a file is missing, the site shows `client/public/images/placeholder.svg`.

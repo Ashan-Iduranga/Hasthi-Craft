@@ -9,6 +9,7 @@ import Checkout from './pages/Checkout.jsx'
 import MyOrders from './pages/MyOrders.jsx'
 import OrderDetails from './pages/OrderDetails.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
+import Credits from './pages/Credits.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
         <Route path="orders" element={<RequireAuth><MyOrders /></RequireAuth>} />
         <Route path="orders/:id" element={<RequireAuth><OrderDetails /></RequireAuth>} />
+        <Route path="credits" element={<Credits />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

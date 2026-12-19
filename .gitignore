@@ -12,6 +12,9 @@ LEARNING.md
 # Design reference images (not ours to publish)
 References/
 
+# Photo picker and original candidate photos (working files, not part of the app)
+assets-review/
+
 # Build output
 client/dist/
 dist/

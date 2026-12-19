@@ -48,21 +48,32 @@ export default function Home() {
     <>
       {/* Hero */}
       <section className="border-b border-line bg-sand/50">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <p className="text-sm font-medium tracking-wide text-clay uppercase">Handmade in Sri Lanka</p>
-          <h1 className="mt-3 max-w-2xl font-display text-4xl leading-tight font-semibold sm:text-5xl">
-            Masks, brass, batik and clay, straight from the craft villages.
-          </h1>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-soft">
-            Every piece is made by hand in places like Ambalangoda, Pilimatalawa and Molagoda,
-            and posted island-wide with cash on delivery.
-          </p>
-          <a
-            href="#products"
-            className="mt-8 inline-flex min-h-11 items-center rounded-lg bg-clay px-6 text-sm font-medium text-white transition-colors hover:bg-clay-dark"
-          >
-            Browse the collection
-          </a>
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_minmax(0,34rem)] lg:px-8">
+          <div>
+            <p className="text-sm font-medium tracking-wide text-clay uppercase">Handmade in Sri Lanka</p>
+            <h1 className="mt-3 max-w-2xl font-display text-4xl leading-tight font-semibold sm:text-5xl">
+              Masks, brass, batik and clay, straight from the craft villages.
+            </h1>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-soft">
+              Every piece is made by hand in places like Ambalangoda, Pilimatalawa and Molagoda,
+              and posted island-wide with cash on delivery.
+            </p>
+            <a
+              href="#products"
+              className="mt-8 inline-flex min-h-11 items-center rounded-lg bg-clay px-6 text-sm font-medium text-white transition-colors hover:bg-clay-dark"
+            >
+              Browse the collection
+            </a>
+          </div>
+          {/* Photo: Pierre André Leclercq, CC0 (see the Credits page) */}
+          <img
+            src="/images/hero.jpg"
+            alt="Hand-painted Raksha masks hanging in a woodcarving workshop"
+            width="1280"
+            height="766"
+            fetchPriority="high"
+            className="aspect-[5/3] w-full rounded-2xl object-cover shadow-sm"
+          />
         </div>
       </section>
 

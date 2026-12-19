@@ -49,7 +49,10 @@ export default function Footer() {
         <div className="mt-10 border-t border-line pt-6 text-xs text-ink-soft">
           <p>
             © {YEAR} Hasthi Crafts. A student project for the CodeAlpha
-            internship; not a real shop.
+            internship; not a real shop.{' '}
+            <Link to="/credits" className="underline underline-offset-4 hover:text-ink">
+              Photo credits
+            </Link>
           </p>
         </div>
       </div>
