@@ -9,6 +9,7 @@ import Spinner from '../../components/Spinner.jsx'
 import ProductImage from '../../components/ProductImage.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import Notice from '../../components/Notice.jsx'
+import InvoiceButton from '../../components/InvoiceButton.jsx'
 import OrderStatus, { formatDate, orderNumber } from '../../components/OrderStatus.jsx'
 
 const dateTime = new Intl.DateTimeFormat('en-LK', { dateStyle: 'medium', timeStyle: 'short' })
@@ -126,6 +127,7 @@ export default function OrderDetail() {
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl font-semibold">Order {orderNumber(order._id)}</h1>
         <OrderStatus status={order.status} label={ADMIN_STATUS_LABELS[order.status]} />
+        <InvoiceButton orderId={order._id} admin className="sm:ml-auto" />
       </div>
       <p className="mt-1 text-sm text-ink-soft">
         Placed {dateTime.format(new Date(order.createdAt))}

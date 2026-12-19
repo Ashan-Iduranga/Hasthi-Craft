@@ -37,11 +37,11 @@ export default function Checkout() {
   if (items.length === 0) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <h1 className="font-display text-3xl font-semibold sm:text-4xl">Checkout</h1>
+        <h1 className="font-display text-title font-medium">Checkout</h1>
         <p className="mt-3 text-ink-soft">Your cart is empty, so there’s nothing to check out yet.</p>
         <Link
           to="/"
-          className="mt-8 inline-flex min-h-11 items-center rounded-lg bg-clay px-5 text-sm font-medium text-white transition-colors hover:bg-clay-dark"
+          className="mt-8 inline-flex min-h-11 items-center rounded-full bg-clay px-5 text-sm font-medium text-white transition-colors hover:bg-clay-dark"
         >
           Back to the shop
         </Link>
@@ -75,7 +75,7 @@ export default function Checkout() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="font-display text-3xl font-semibold sm:text-4xl">Checkout</h1>
+      <h1 className="font-display text-title font-medium">Checkout</h1>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem] lg:items-start">
         <form noValidate onSubmit={handleSubmit} id="checkout-form">
@@ -101,7 +101,7 @@ export default function Checkout() {
                   return (
                     <label
                       key={address._id}
-                      className={`flex cursor-pointer gap-3 rounded-xl border-2 bg-white p-4 transition-colors ${
+                      className={`flex cursor-pointer gap-3 rounded-xl border-2 bg-paper p-4 transition-colors ${
                         selected ? 'border-clay' : 'border-line hover:border-ink-soft/40'
                       } has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-clay/35`}
                     >
@@ -152,7 +152,7 @@ export default function Checkout() {
 
           <fieldset className="mt-10">
             <legend className="font-display text-xl font-semibold">Payment</legend>
-            <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-clay bg-white p-4">
+            <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-clay bg-paper p-4">
               <input type="radio" name="payment" value="cash_on_delivery" defaultChecked className="mt-1 size-4 accent-clay" />
               <span>
                 <span className="block font-medium">Cash on delivery</span>

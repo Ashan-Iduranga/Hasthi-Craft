@@ -15,10 +15,24 @@
   --color-clay-dark: #7c3214;
   --color-brass: #b8862b; /* decoration only, not for text */
   --color-leaf: #3f6b45; /* in-stock / success */
+  --color-moss: #4c5530; /* olive bands (reviews, story); cream text on it is 7.4:1 */
+  --color-moss-dark: #3a4124;
+  --color-paper: #fffdf9; /* cards on cream */
+
+  /* Big editorial headings that grow with the screen */
+  --text-display: clamp(2.75rem, 1.55rem + 4.8vw, 5.5rem);
+  --text-display--line-height: 1.02;
+  --text-title: clamp(2rem, 1.45rem + 2.2vw, 3.25rem);
+  --text-title--line-height: 1.08;
+
+  /* Shared easing for entrances: fast start, soft landing */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html {
+    /* Keep room for the scrollbar, so the page doesn't jump when the cart panel locks scrolling */
+    scrollbar-gutter: stable;
     -webkit-tap-highlight-color: transparent;
   }
   body {
@@ -31,5 +45,27 @@
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-clay;
+  }
+}
+
+/* Shared pieces used across pages */
+@layer components {
+  /* Pill buttons. Add btn-primary, btn-outline or btn-light */
+  .btn {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-[0.95rem] font-medium tracking-wide transition-[background-color,color,border-color,transform] duration-200 select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100;
+  }
+  .btn-primary {
+    @apply bg-clay text-white hover:bg-clay-dark;
+  }
+  .btn-outline {
+    @apply border border-ink/30 text-ink hover:border-ink hover:bg-ink hover:text-cream;
+  }
+  /* For use on top of photos and dark bands */
+  .btn-light {
+    @apply bg-cream text-ink hover:bg-white;
+  }
+  /* Small spaced capitals above a heading, e.g. "ROOTED IN TRADITION" */
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.2em] text-clay uppercase;
   }
 }

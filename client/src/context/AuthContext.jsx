@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { notify } from '../utils/notify.js'
 import { getMe, getToken, loginUser, registerUser, setToken, setUnauthorizedHandler } from '../api/client.js'
 
 const AuthContext = createContext(null)
@@ -16,7 +17,11 @@ export function AuthProvider({ children }) {
 
   // If any request answers 401 (expired or bad token), log out
   useEffect(() => {
-    setUnauthorizedHandler(logout)
+    // Fires only when a saved token was sent and refused, so someone was logged in
+    setUnauthorizedHandler(() => {
+      logout()
+      notify.info('Your session ran out. Please log in again.', { id: 'session' })
+    })
     return () => setUnauthorizedHandler(null)
   }, [logout])
 

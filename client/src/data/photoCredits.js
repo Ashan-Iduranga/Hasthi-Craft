@@ -64,5 +64,37 @@ export const PHOTO_CREDITS = [
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Bowl_made_of_Ambrosia_Maple,_turned_on_wood_lathe.jpg"
+  },
+  {
+    "usedFor": "Our story: mask carving bench",
+    "title": "Ambalangoda mask manufacturing 06",
+    "author": "Dan arndt",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Ambalangoda_mask_manufacturing_06.jpg"
+  },
+  {
+    "usedFor": "Our story: clay bowls",
+    "title": "மட்பாண்டம் காயவைத்தல் 6",
+    "author": "SL Trades and Crafts Documentation Project (user: Noolaham_TamilWiki)",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:%E0%AE%AE%E0%AE%9F%E0%AF%8D%E0%AE%AA%E0%AE%BE%E0%AE%A3%E0%AF%8D%E0%AE%9F%E0%AE%AE%E0%AF%8D_%E0%AE%95%E0%AE%BE%E0%AE%AF%E0%AE%B5%E0%AF%88%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AE%B2%E0%AF%8D_6.jpg"
+  },
+  {
+    "usedFor": "Our story: batik drawing",
+    "title": "Woman with brush painting batik Sri Lanka",
+    "author": "Peter van der Sluijs",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Woman_with_brush_painting_batik_Sri_Lanka.JPG"
+  },
+  {
+    "usedFor": "Our story: handloom weaving",
+    "title": "Female weaving Sri Lanka",
+    "author": "Peter van der Sluijs",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Female_weaving_Sri_Lanka.JPG"
   }
 ]

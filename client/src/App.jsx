@@ -2,19 +2,23 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
-import ProductDetails from './pages/ProductDetails.jsx'
-import Cart from './pages/Cart.jsx'
-import Login from './pages/Login.jsx'
-import ForgotPassword from './pages/ForgotPassword.jsx'
-import Register from './pages/Register.jsx'
-import Checkout from './pages/Checkout.jsx'
-import MyOrders from './pages/MyOrders.jsx'
-import OrderDetails from './pages/OrderDetails.jsx'
-import Wishlist from './pages/Wishlist.jsx'
-import Account from './pages/Account.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
 import RequireAdmin from './components/RequireAdmin.jsx'
 import Spinner from './components/Spinner.jsx'
+
+// Pages are downloaded when they are first opened; the home page comes with the first load
+const ProductDetails = lazy(() => import('./pages/ProductDetails.jsx'))
+const Cart = lazy(() => import('./pages/Cart.jsx'))
+const Login = lazy(() => import('./pages/Login.jsx'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword.jsx'))
+const Register = lazy(() => import('./pages/Register.jsx'))
+const Checkout = lazy(() => import('./pages/Checkout.jsx'))
+const MyOrders = lazy(() => import('./pages/MyOrders.jsx'))
+const OrderDetails = lazy(() => import('./pages/OrderDetails.jsx'))
+const Wishlist = lazy(() => import('./pages/Wishlist.jsx'))
+const Account = lazy(() => import('./pages/Account.jsx'))
+const Credits = lazy(() => import('./pages/Credits.jsx'))
+const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 // Admin pages are loaded only when an admin opens them, so shoppers don't download them
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'))
@@ -23,8 +27,6 @@ const AdminProducts = lazy(() => import('./pages/admin/Products.jsx'))
 const ProductForm = lazy(() => import('./pages/admin/ProductForm.jsx'))
 const AdminOrders = lazy(() => import('./pages/admin/Orders.jsx'))
 const AdminOrderDetail = lazy(() => import('./pages/admin/OrderDetail.jsx'))
-import Credits from './pages/Credits.jsx'
-import NotFound from './pages/NotFound.jsx'
 
 export default function App() {
   return (

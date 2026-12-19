@@ -19,11 +19,11 @@ export function setUnauthorizedHandler(handler) {
   onUnauthorized = handler
 }
 
-async function request(path, { body, headers, ...options } = {}) {
+// Sends a request with the login token. Throws on network errors.
+async function send(path, { body, headers, ...options } = {}) {
   const token = getToken()
-  let res
   try {
-    res = await fetch(`/api${path}`, {
+    const res = await fetch(`/api${path}`, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -32,27 +32,53 @@ async function request(path, { body, headers, ...options } = {}) {
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
+    return { res, token }
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new Error('Could not reach the server. Is it running?')
   }
+}
 
+// Turns a failed response into an Error with the server's message
+function failure(res, data, token) {
+  if (res.status === 401 && token && onUnauthorized) onUnauthorized()
+  const error = new Error(data?.message || `Request failed (${res.status})`)
+  error.status = res.status
+  error.data = data // extra details from the server, e.g. { field, expired }
+  return error
+}
+
+async function request(path, options) {
+  const { res, token } = await send(path, options)
   const data = await res.json().catch(() => null)
-  if (!res.ok) {
-    if (res.status === 401 && token && onUnauthorized) onUnauthorized()
-    const error = new Error(data?.message || `Request failed (${res.status})`)
-    error.status = res.status
-    error.data = data // extra details from the server, e.g. { field, expired }
-    throw error
-  }
+  if (!res.ok) throw failure(res, data, token)
   return data
 }
 
+// Downloads a file (e.g. a PDF) and hands it to the browser as a download
+async function download(path, filename) {
+  const { res, token } = await send(path)
+  if (!res.ok) throw failure(res, await res.json().catch(() => null), token)
+  const url = URL.createObjectURL(await res.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.append(link)
+  link.click()
+  link.remove()
+  // Give the browser a moment to start the download before freeing the file
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
 // ---------- Products ----------
-export function getProducts({ category, featured } = {}, options) {
+// sort: featured | price-asc | price-desc | rating | newest.  q: search text
+export function getProducts({ category, featured, sort, q, limit } = {}, options) {
   const params = new URLSearchParams()
   if (category) params.set('category', category)
   if (featured) params.set('featured', 'true')
+  if (sort) params.set('sort', sort)
+  if (q) params.set('q', q)
+  if (limit) params.set('limit', String(limit))
   const query = params.toString()
   return request(`/products${query ? `?${query}` : ''}`, options)
 }
@@ -81,6 +107,15 @@ export const placeOrder = (items, shippingAddress) =>
   request('/orders', { method: 'POST', body: { ...toCartPayload(items), shippingAddress } })
 export const getMyOrders = (options) => request('/orders/mine', options)
 export const getOrder = (id, options) => request(`/orders/${encodeURIComponent(id)}`, options)
+// Only works while the order is still "Order received"
+export const cancelMyOrder = (id) => request(`/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST' })
+
+// PDF invoice. admin: true uses the admin route, so admins can get any order's invoice.
+export function downloadInvoice(id, { admin = false } = {}) {
+  const base = admin ? '/admin/orders' : '/orders'
+  const shortId = String(id).slice(-8).toUpperCase()
+  return download(`${base}/${encodeURIComponent(id)}/invoice`, `hasthi-crafts-invoice-${shortId}.pdf`)
+}
 
 // ---------- Admin (needs an admin account) ----------
 const query = (params) => {
@@ -88,6 +123,7 @@ const query = (params) => {
   return search.size ? `?${search}` : ''
 }
 export const getAdminSummary = (options) => request('/admin/summary', options)
+export const getStockAlerts = (options) => request('/admin/stock-alerts', options)
 export const getAdminProducts = ({ status, q } = {}, options) => request(`/admin/products${query({ status, q })}`, options)
 export const getAdminProduct = (id, options) => request(`/admin/products/${encodeURIComponent(id)}`, options)
 export const createProduct = (details) => request('/admin/products', { method: 'POST', body: details })
@@ -101,6 +137,7 @@ export const updateOrderStatus = (id, status) =>
   request(`/admin/orders/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: { status } })
 
 // ---------- Reviews ----------
+export const getRecentReviews = (options) => request('/reviews/recent', options)
 export const getReviews = (slug, options) => request(`/products/${encodeURIComponent(slug)}/reviews`, options)
 export const addReview = (slug, details) =>
   request(`/products/${encodeURIComponent(slug)}/reviews`, { method: 'POST', body: details })

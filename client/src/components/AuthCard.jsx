@@ -3,8 +3,8 @@ export default function AuthCard({ title, subtitle, children, footer }) {
   return (
     <section className="flex justify-center px-4 py-12 sm:py-16">
       <div className="w-full max-w-md">
-        <div className="rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8">
-          <h1 className="font-display text-3xl font-semibold">{title}</h1>
+        <div className="rounded-2xl border border-line bg-paper p-6 shadow-sm sm:p-8">
+          <h1 className="font-display text-4xl font-medium">{title}</h1>
           {subtitle && <p className="mt-2 text-ink-soft">{subtitle}</p>}
           <div className="mt-7">{children}</div>
         </div>
@@ -30,7 +30,7 @@ export function SubmitButton({ busy, children, busyLabel, form }) {
       type="submit"
       form={form}
       disabled={busy}
-      className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-clay px-6 text-base font-medium text-white transition-colors hover:bg-clay-dark disabled:cursor-wait disabled:opacity-70"
+      className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-clay px-6 text-base font-medium text-white transition-colors hover:bg-clay-dark disabled:cursor-wait disabled:opacity-70"
     >
       {busy && (
         <span

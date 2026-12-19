@@ -48,7 +48,7 @@ export default function Cart() {
   if (items.length === 0) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
-        <h1 className="font-display text-3xl font-semibold sm:text-4xl">Your cart</h1>
+        <h1 className="font-display text-title font-medium">Your cart</h1>
         {undoBar}
         <div className="mt-10 flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-14">
           <CartIcon className="size-10 text-ink-soft" />
@@ -56,7 +56,7 @@ export default function Cart() {
           <p className="mt-1 text-ink-soft">Masks, brass lamps and handloom are waiting in the shop.</p>
           <Link
             to="/"
-            className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-clay px-6 text-sm font-medium text-white transition-colors hover:bg-clay-dark"
+            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-clay px-6 text-sm font-medium text-white transition-colors hover:bg-clay-dark"
           >
             Start shopping
           </Link>
@@ -70,7 +70,7 @@ export default function Cart() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="font-display text-3xl font-semibold sm:text-4xl">Your cart</h1>
+      <h1 className="font-display text-title font-medium">Your cart</h1>
       <p className="mt-1 text-ink-soft">
         {itemCount} {itemCount === 1 ? 'item' : 'items'}
       </p>
@@ -151,7 +151,7 @@ export default function Cart() {
 
           <Link
             to="/checkout"
-            className="mt-6 flex min-h-12 w-full items-center justify-center rounded-lg bg-clay px-6 text-base font-medium text-white transition-colors hover:bg-clay-dark"
+            className="mt-6 flex min-h-12 w-full items-center justify-center rounded-full bg-clay px-6 text-base font-medium text-white transition-colors hover:bg-clay-dark"
           >
             Go to checkout
           </Link>

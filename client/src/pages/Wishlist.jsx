@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useCart } from '../context/CartContext.jsx'
+import { useCartUI } from '../context/CartUIContext.jsx'
 import { useWishlist } from '../context/WishlistContext.jsx'
 import { formatLKR } from '../utils/format.js'
 import ProductImage from '../components/ProductImage.jsx'
@@ -84,7 +85,7 @@ function NoteEditor({ item, onSave }) {
           <button
             type="submit"
             disabled={busy}
-            className="min-h-10 cursor-pointer rounded-lg bg-ink px-4 text-sm font-medium text-white transition-colors hover:bg-ink/85 disabled:opacity-60"
+            className="min-h-10 cursor-pointer rounded-full bg-ink px-4 text-sm font-medium text-white transition-colors hover:bg-ink/85 disabled:opacity-60"
           >
             {busy ? 'Saving…' : 'Save note'}
           </button>
@@ -121,6 +122,7 @@ function NoteEditor({ item, onSave }) {
 // ---------- One saved product ----------
 function SavedItem({ item, onRemove, onSaveNote }) {
   const { addToCart, quantityOf } = useCart()
+  const { notifyAdded } = useCartUI()
   const [added, setAdded] = useState(false)
   const { product, available } = item
   const soldOut = product.stock <= 0
@@ -173,9 +175,10 @@ function SavedItem({ item, onRemove, onSaveNote }) {
                 disabled={allInCart}
                 onClick={() => {
                   addToCart(product, 1)
+                  notifyAdded(product, 1)
                   setAdded(true)
                 }}
-                className="min-h-10 cursor-pointer rounded-lg bg-clay px-4 text-sm font-medium text-white transition-colors hover:bg-clay-dark disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-10 cursor-pointer rounded-full bg-clay px-4 text-sm font-medium text-white transition-colors hover:bg-clay-dark disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {added ? 'Added ✓' : allInCart ? 'All in your cart' : 'Add to cart'}
                 <span className="sr-only"> {product.name}</span>
@@ -251,7 +254,7 @@ export default function Wishlist() {
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="font-display text-3xl font-semibold sm:text-4xl">Your wishlist</h1>
+      <h1 className="font-display text-title font-medium">Your wishlist</h1>
       {count > 0 && (
         <p className="mt-1 text-ink-soft">
           {count} saved {count === 1 ? 'piece' : 'pieces'}. Notes are private: only you can see them.
@@ -270,7 +273,7 @@ export default function Wishlist() {
           </p>
           <Link
             to="/"
-            className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-clay px-6 text-sm font-medium text-white transition-colors hover:bg-clay-dark"
+            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-clay px-6 text-sm font-medium text-white transition-colors hover:bg-clay-dark"
           >
             Browse the shop
           </Link>

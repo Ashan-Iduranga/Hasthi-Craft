@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useWishlist } from '../../context/WishlistContext.jsx'
 import { HeartIcon } from '../Icons.jsx'
+import { notify } from '../../utils/notify.js'
 
 // Heart button that saves a product to the wishlist or takes it off.
 // variant "icon": round button on top of a product photo.
@@ -28,6 +29,8 @@ export default function SaveButton({ product, variant = 'icon', className = '' }
     setBusy(true)
     try {
       await toggle(product)
+      // saved is the state before the click
+      notify.success(saved ? 'Removed from your wishlist' : 'Saved to your wishlist', { id: 'wishlist', description: product.name })
     } catch (err) {
       setError(err.message || 'That didn’t work. Try again.')
     } finally {
@@ -52,7 +55,7 @@ export default function SaveButton({ product, variant = 'icon', className = '' }
           onClick={handleClick}
           aria-pressed={saved}
           aria-label={label}
-          className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors ${
+          className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-5 text-sm font-medium transition-colors ${
             saved ? 'border-clay bg-clay/5 text-clay' : 'border-line text-ink-soft hover:border-clay hover:text-clay'
           }`}
         >

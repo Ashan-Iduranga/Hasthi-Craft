@@ -12,6 +12,7 @@ import Spinner from '../Spinner.jsx'
 import { formatDate } from '../OrderStatus.jsx'
 import { CheckIcon } from '../Icons.jsx'
 import { Stars, StarInput } from './Stars.jsx'
+import { notify } from '../../utils/notify.js'
 
 const PAGE = 5
 
@@ -98,7 +99,7 @@ function ReviewForm({ review, onSave, onCancel }) {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="space-y-5 rounded-xl border border-line bg-white p-5">
+    <form noValidate onSubmit={handleSubmit} className="space-y-5 rounded-xl border border-line bg-paper p-5">
       <h3 className="font-semibold">{review ? 'Edit your review' : 'Write a review'}</h3>
       <FormAlert message={serverError} />
       <StarInput {...field('rating')} />
@@ -201,6 +202,7 @@ export default function ReviewsSection({ slug, onSummary }) {
     onSummary?.(summary)
     setMode(null)
     setNotice({ message, tone: 'success' })
+    notify.success(message)
   }
 
   async function save(details) {
@@ -269,7 +271,7 @@ export default function ReviewsSection({ slug, onSummary }) {
   return (
     <section id="reviews" aria-labelledby="reviews-heading" className="scroll-mt-20 border-t border-line">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <h2 id="reviews-heading" className="font-display text-2xl font-semibold">
+        <h2 id="reviews-heading" className="font-display text-title font-medium">
           Customer reviews
         </h2>
 
@@ -343,7 +345,7 @@ export default function ReviewsSection({ slug, onSummary }) {
                 <button
                   type="button"
                   onClick={() => setVisible((n) => n + PAGE)}
-                  className="mt-4 min-h-11 cursor-pointer rounded-lg border border-line px-5 text-sm font-medium transition-colors hover:bg-sand"
+                  className="mt-4 min-h-11 cursor-pointer rounded-full border border-line px-5 text-sm font-medium transition-colors hover:bg-sand"
                 >
                   Show more reviews ({shown.length - visible} more)
                 </button>

@@ -11,16 +11,24 @@ import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import Notice from '../../components/Notice.jsx'
 import { inputClass } from '../../components/FormField.jsx'
 import { PlusIcon } from '../../components/Icons.jsx'
+import { LOW_STOCK } from '../../data/stock.js'
 
 const FILTERS = [
   { id: '', label: 'All' },
   { id: 'active', label: 'In the shop' },
   { id: 'archived', label: 'Archived' },
+  { id: 'low', label: 'Low stock' },
+  { id: 'soldout', label: 'Sold out' },
 ]
-const LOW_STOCK = 5
+
+// Empty-list messages for the stock filters
+const EMPTY = {
+  low: { title: 'Nothing is running low', note: `Every product in the shop has more than ${LOW_STOCK} left, or is sold out.` },
+  soldout: { title: 'Nothing is sold out', note: 'Every product in the shop has at least one left.' },
+}
 
 function StockLabel({ stock }) {
-  if (stock === 0) return <span className="font-medium text-red-700">Sold out</span>
+  if (stock === 0) return <span className="font-medium whitespace-nowrap text-red-700">Sold out</span>
   return (
     <span className={stock <= LOW_STOCK ? 'font-medium text-brass' : ''}>
       {stock}
@@ -158,9 +166,9 @@ export default function Products() {
         )}
         {loadStatus === 'success' && products.length === 0 && (
           <div className="rounded-xl border border-dashed border-line px-6 py-12 text-center">
-            <p className="font-medium">{q ? `No products match “${q}”` : 'No products here'}</p>
+            <p className="font-medium">{q ? `No products match “${q}”` : EMPTY[status]?.title ?? 'No products here'}</p>
             <p className="mt-1 text-sm text-ink-soft">
-              {q ? 'Try another word, or clear the search.' : 'Add a product to get started.'}
+              {q ? 'Try another word, or clear the search.' : EMPTY[status]?.note ?? 'Add a product to get started.'}
             </p>
           </div>
         )}

@@ -3,7 +3,7 @@ import { PHOTO_CREDITS } from '../data/photoCredits.js'
 export default function Credits() {
   return (
     <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="font-display text-3xl font-semibold sm:text-4xl">Photo credits</h1>
+      <h1 className="font-display text-title font-medium">Photo credits</h1>
       <p className="mt-3 max-w-prose leading-relaxed text-ink-soft">
         These photos come from Wikimedia Commons and are used under free licenses. We cropped and resized
         them for the shop; the license applies to our edited versions too. Thank you to the photographers

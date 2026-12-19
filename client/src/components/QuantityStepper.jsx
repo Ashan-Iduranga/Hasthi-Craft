@@ -8,10 +8,10 @@ export default function QuantityStepper({ value, onChange, min = 1, max = 99, la
   const buttonClass = `flex ${box} shrink-0 cursor-pointer items-center justify-center text-ink-soft transition-colors hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent`
 
   return (
-    <div className="inline-flex items-center rounded-lg border border-line bg-white">
+    <div className="inline-flex items-center rounded-full border border-line bg-paper">
       <button
         type="button"
-        className={`${buttonClass} rounded-l-lg`}
+        className={`${buttonClass} rounded-l-full`}
         onClick={() => onChange(clamp(value - 1))}
         disabled={value <= min}
         aria-label={`Decrease ${label.toLowerCase()}`}
@@ -33,7 +33,7 @@ export default function QuantityStepper({ value, onChange, min = 1, max = 99, la
       />
       <button
         type="button"
-        className={`${buttonClass} rounded-r-lg`}
+        className={`${buttonClass} rounded-r-full`}
         onClick={() => onChange(clamp(value + 1))}
         disabled={value >= max}
         aria-label={`Increase ${label.toLowerCase()}`}

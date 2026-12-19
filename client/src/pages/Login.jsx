@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../context/AuthContext.jsx'
+import { notify, firstName } from '../utils/notify.js'
 import useForm from '../hooks/useForm.js'
 import { rules } from '../utils/validation.js'
 import AuthCard, { FormAlert, SubmitButton } from '../components/AuthCard.jsx'
@@ -28,7 +29,8 @@ export default function Login() {
     setBusy(true)
     setServerError('')
     try {
-      await login({ email: values.email.trim(), password: values.password })
+      const signedIn = await login({ email: values.email.trim(), password: values.password })
+      notify.success(`Welcome back, ${firstName(signedIn.name)}`, { id: 'auth' })
     } catch (error) {
       setServerError(error.message)
       setBusy(false)

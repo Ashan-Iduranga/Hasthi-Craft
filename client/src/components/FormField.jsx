@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { EyeIcon, EyeSlashIcon } from './Icons.jsx'
 
 export const inputClass =
-  'block min-h-11 w-full rounded-lg border bg-white px-3.5 py-2 text-base text-ink placeholder:text-ink-soft/60 transition-colors focus-visible:border-clay focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-clay/35'
+  'block min-h-12 w-full rounded-xl border bg-paper px-4 py-2 text-base text-ink placeholder:text-ink-soft/60 transition-colors focus-visible:border-clay focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-clay/35'
 
 // Label + input + hint + error message, wired up for screen readers.
 // Password fields get a show/hide button.
@@ -35,7 +35,7 @@ export default function FormField({ label, error, hint, type = 'text', className
           <button
             type="button"
             onClick={() => setShowPassword((show) => !show)}
-            className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-lg text-ink-soft hover:text-ink"
+            className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-xl text-ink-soft hover:text-ink"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
             aria-pressed={showPassword}
           >

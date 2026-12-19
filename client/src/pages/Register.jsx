@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../context/AuthContext.jsx'
+import { notify, firstName } from '../utils/notify.js'
 import useForm from '../hooks/useForm.js'
 import { rules } from '../utils/validation.js'
 import AuthCard, { FormAlert, SubmitButton } from '../components/AuthCard.jsx'
@@ -30,7 +31,8 @@ export default function Register() {
     setBusy(true)
     setServerError('')
     try {
-      await register({ name: values.name.trim(), email: values.email.trim(), password: values.password })
+      const created = await register({ name: values.name.trim(), email: values.email.trim(), password: values.password })
+      notify.success(`Welcome to Hasthi Crafts, ${firstName(created.name)}`, { id: 'auth' })
     } catch (error) {
       setServerError(error.message)
       setBusy(false)

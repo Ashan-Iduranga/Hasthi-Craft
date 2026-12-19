@@ -12,14 +12,14 @@ export default function RequireAdmin({ children }) {
         children
       ) : (
         <section className="mx-auto max-w-xl px-4 py-16 text-center">
-          <h1 className="font-display text-3xl font-semibold">Admins only</h1>
+          <h1 className="font-display text-4xl font-medium">Admins only</h1>
           <p className="mt-3 text-ink-soft">
             This part of the site is for shop staff. You’re logged in as {user?.email}, which is a customer
             account.
           </p>
           <Link
             to="/"
-            className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-clay px-6 text-sm font-medium text-white transition-colors hover:bg-clay-dark"
+            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-clay px-6 text-sm font-medium text-white transition-colors hover:bg-clay-dark"
           >
             Back to the shop
           </Link>

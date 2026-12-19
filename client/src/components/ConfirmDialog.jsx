@@ -21,7 +21,7 @@ export default function ConfirmDialog({ open, title, children, confirmLabel, bus
         e.preventDefault()
         if (!busy) onCancel()
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-white p-6 text-ink backdrop:bg-ink/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-paper p-6 text-ink backdrop:bg-ink/40"
     >
       <h2 id={titleId} className="font-display text-xl font-semibold">
         {title}
@@ -32,7 +32,7 @@ export default function ConfirmDialog({ open, title, children, confirmLabel, bus
           type="button"
           onClick={onCancel}
           disabled={busy}
-          className="min-h-11 cursor-pointer rounded-lg border border-line px-5 text-sm font-medium transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-11 cursor-pointer rounded-full border border-line px-5 text-sm font-medium transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-50"
         >
           Keep it
         </button>
@@ -40,7 +40,7 @@ export default function ConfirmDialog({ open, title, children, confirmLabel, bus
           type="button"
           onClick={onConfirm}
           disabled={busy}
-          className="min-h-11 cursor-pointer rounded-lg bg-red-700 px-5 text-sm font-medium text-white transition-colors hover:bg-red-800 disabled:cursor-wait disabled:opacity-70"
+          className="min-h-11 cursor-pointer rounded-full bg-red-700 px-5 text-sm font-medium text-white transition-colors hover:bg-red-800 disabled:cursor-wait disabled:opacity-70"
         >
           {busy ? 'Working…' : confirmLabel}
         </button>

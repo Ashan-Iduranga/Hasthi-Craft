@@ -1,63 +1,48 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { useCart } from '../context/CartContext.jsx'
 import { formatLKR } from '../utils/format.js'
 import { StarIcon } from './Icons.jsx'
+import AddButton from './product/AddButton.jsx'
 import SaveButton from './wishlist/SaveButton.jsx'
 
 const PLACEHOLDER = '/images/placeholder.svg'
 
-export default function ProductCard({ product }) {
-  const { addToCart } = useCart()
-  const [added, setAdded] = useState(false)
+export default function ProductCard({ product, imageLoading = 'lazy' }) {
   const outOfStock = product.stock <= 0
   const lowStock = !outOfStock && product.stock <= 10
-
-  // Show "Added" for a moment after clicking, then go back to normal
-  useEffect(() => {
-    if (!added) return
-    const timer = setTimeout(() => setAdded(false), 1500)
-    return () => clearTimeout(timer)
-  }, [added])
-
-  function handleAdd() {
-    addToCart(product, 1)
-    setAdded(true)
-  }
 
   return (
     <article className="group relative flex h-full flex-col">
       {/* Outside the link: a button can't sit inside a link */}
-      <SaveButton product={product} className="absolute top-2 right-2 z-10" />
-      <Link to={`/products/${product.slug}`} className="block rounded-xl">
-        <div className="relative overflow-hidden rounded-xl bg-sand">
-          {lowStock && (
-            <span className="absolute top-2 left-2 z-10 rounded-full bg-cream px-2.5 py-1 text-xs font-medium text-clay-dark">
-              Only {product.stock} left
+      <SaveButton product={product} className="absolute top-3 right-3 z-10" />
+      <Link to={`/products/${product.slug}`} className="block rounded-2xl">
+        <div className="relative overflow-hidden rounded-2xl bg-sand">
+          {(lowStock || outOfStock) && (
+            <span className="absolute top-3 left-3 z-10 rounded-full bg-cream/95 px-3 py-1 text-xs font-medium text-clay-dark">
+              {outOfStock ? 'Sold out' : `Only ${product.stock} left`}
             </span>
           )}
           <img
             src={product.image || PLACEHOLDER}
             alt={product.name}
             width="800"
-            height="800"
-            loading="lazy"
+            height="1000"
+            loading={imageLoading}
             onError={(e) => {
-              // Real photos are not added yet: fall back to the placeholder once
+              // Missing photo: fall back to the placeholder once
               if (!e.currentTarget.src.endsWith(PLACEHOLDER)) e.currentTarget.src = PLACEHOLDER
             }}
-            className="aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="aspect-[4/5] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transition-none"
           />
         </div>
-        <p className="mt-3 text-xs font-medium tracking-wide text-ink-soft uppercase">
+        <p className="mt-3 truncate text-[0.65rem] font-semibold tracking-[0.12em] text-ink-soft uppercase sm:mt-4 sm:text-[0.7rem] sm:tracking-[0.18em]">
           {product.origin}
         </p>
-        <h3 className="mt-1 font-display text-lg leading-snug font-semibold text-ink group-hover:text-clay-dark">
+        <h3 className="mt-1 line-clamp-2 font-display text-[1.05rem] leading-snug font-medium text-ink transition-colors group-hover:text-clay-dark sm:mt-1.5 sm:text-xl">
           {product.name}
         </h3>
       </Link>
 
-      <div className="mt-1 flex items-center gap-1 text-sm text-ink-soft">
+      <div className="mt-1.5 flex items-center gap-1 text-xs text-ink-soft sm:text-sm">
         {product.numReviews > 0 ? (
           <>
             <StarIcon className="size-4 text-brass" />
@@ -73,17 +58,9 @@ export default function ProductCard({ product }) {
         )}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-        <p className="text-base font-semibold tabular-nums">{formatLKR(product.price)}</p>
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={outOfStock}
-          className="min-h-11 cursor-pointer rounded-lg bg-clay px-4 text-sm font-medium text-white transition-colors hover:bg-clay-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {outOfStock ? 'Sold out' : added ? 'Added ✓' : 'Add to cart'}
-          <span className="sr-only"> {product.name}</span>
-        </button>
+      <div className="mt-auto flex items-center justify-between gap-2 pt-3 sm:gap-3 sm:pt-4">
+        <p className="text-sm font-semibold tabular-nums sm:text-base">{formatLKR(product.price)}</p>
+        <AddButton product={product} roundOnPhones />
       </div>
     </article>
   )

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { requestResetCode, resetPassword } from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
+import { notify } from '../utils/notify.js'
 import useForm from '../hooks/useForm.js'
 import { rules } from '../utils/validation.js'
 import AuthCard, { FormAlert, SubmitButton } from '../components/AuthCard.jsx'
@@ -90,6 +91,7 @@ export default function ForgotPassword() {
       const data = await resetPassword({ email, code: codeForm.values.code, newPassword: codeForm.values.newPassword })
       setStep('done')
       replaceToken(data.token, data.user)
+      notify.success('Password changed. You’re logged in.', { id: 'auth' })
     } catch (error) {
       setServerError(error.message)
       // The code is used up (expired or too many tries): allow a new one straight away
@@ -114,7 +116,7 @@ export default function ForgotPassword() {
         <Link
           to={from}
           replace
-          className="flex min-h-12 w-full items-center justify-center rounded-lg bg-clay px-6 text-base font-medium text-white transition-colors hover:bg-clay-dark"
+          className="flex min-h-12 w-full items-center justify-center rounded-full bg-clay px-6 text-base font-medium text-white transition-colors hover:bg-clay-dark"
         >
           {from === '/checkout' ? 'Back to checkout' : 'Continue shopping'}
         </Link>

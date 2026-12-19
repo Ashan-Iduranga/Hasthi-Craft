@@ -1,6 +1,22 @@
-import { Suspense } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { Suspense, useEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import Spinner from '../../components/Spinner.jsx'
+import { getStockAlerts } from '../../api/client.js'
+
+// How many products need restocking (sold out + low). Asked again on every
+// admin page change, so the badge updates right after a product is restocked.
+function useStockAlerts() {
+  const { pathname, search } = useLocation()
+  const [alerts, setAlerts] = useState(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    getStockAlerts({ signal: controller.signal })
+      .then(setAlerts)
+      .catch(() => {}) // only a hint: the pages show their own errors
+    return () => controller.abort()
+  }, [pathname, search])
+  return alerts
+}
 
 const TABS = [
   { to: '/admin', label: 'Dashboard', end: true },
@@ -10,6 +26,9 @@ const TABS = [
 
 // Frame for every admin page: a heading and the three section tabs
 export default function AdminLayout() {
+  const alerts = useStockAlerts()
+  const restock = alerts ? alerts.low + alerts.soldOut : 0
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line">
@@ -28,6 +47,16 @@ export default function AdminLayout() {
                   }
                 >
                   {tab.label}
+                  {tab.to === '/admin/products' && restock > 0 && (
+                    <span
+                      className={`ml-2 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-xs leading-5 font-semibold tabular-nums ${
+                        alerts.soldOut ? 'bg-red-700 text-white' : 'bg-brass/25 text-ink'
+                      }`}
+                    >
+                      {restock}
+                      <span className="sr-only"> {restock === 1 ? 'needs' : 'need'} restocking</span>
+                    </span>
+                  )}
                 </NavLink>
               </li>
             ))}

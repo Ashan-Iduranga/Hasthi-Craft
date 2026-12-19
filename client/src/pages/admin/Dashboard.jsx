@@ -7,6 +7,48 @@ import ErrorMessage from '../../components/ErrorMessage.jsx'
 import Spinner from '../../components/Spinner.jsx'
 import ProductImage from '../../components/ProductImage.jsx'
 import OrderStatus, { formatDate, orderNumber } from '../../components/OrderStatus.jsx'
+import { InfoIcon } from '../../components/Icons.jsx'
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
+
+// Warning at the top of the dashboard when products need restocking
+function StockAlert({ soldOut, low, limit }) {
+  if (!soldOut && !low) return null
+  const parts = [
+    soldOut && `${plural(soldOut, 'product is', 'products are')} sold out`,
+    low && `${plural(low, 'product has', 'products have')} ${limit} or fewer left`,
+  ].filter(Boolean)
+  return (
+    <div
+      role="status"
+      className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-brass/40 bg-brass/10 px-5 py-4"
+    >
+      <InfoIcon className="size-5 shrink-0 text-ink" />
+      <p className="min-w-0 flex-1 text-sm">
+        <span className="font-semibold">Restock soon: </span>
+        {parts.join(', and ')}. Sold-out products can’t be added to carts.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {soldOut > 0 && (
+          <Link
+            to="/admin/products?status=soldout"
+            className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-medium text-cream transition-colors hover:bg-ink/85"
+          >
+            See sold out
+          </Link>
+        )}
+        {low > 0 && (
+          <Link
+            to="/admin/products?status=low"
+            className="inline-flex min-h-11 items-center rounded-full border border-ink/20 bg-white px-4 text-sm font-medium transition-colors hover:border-ink-soft"
+          >
+            See low stock
+          </Link>
+        )}
+      </div>
+    </div>
+  )
+}
 
 function Stat({ label, value, note, to }) {
   const body = (
@@ -54,6 +96,7 @@ export default function Dashboard() {
   return (
     <div>
       <h1 className="font-display text-3xl font-semibold">Dashboard</h1>
+      <StockAlert soldOut={products.soldOutCount} low={products.lowCount} limit={products.lowStockLimit} />
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Sales" value={formatLKR(orders.revenue)} note="All orders except cancelled" />
@@ -70,9 +113,20 @@ export default function Dashboard() {
           to="/admin/products"
         />
         <Stat
-          label="Low on stock"
-          value={products.lowStock.length}
-          note={`${products.lowStockLimit} or fewer left`}
+          label="Need restocking"
+          value={products.soldOutCount + products.lowCount}
+          note={
+            products.soldOutCount + products.lowCount
+              ? `${products.soldOutCount} sold out · ${products.lowCount} low`
+              : `All have more than ${products.lowStockLimit}`
+          }
+          to={
+            products.soldOutCount
+              ? '/admin/products?status=soldout'
+              : products.lowCount
+                ? '/admin/products?status=low'
+                : '/admin/products'
+          }
         />
       </div>
 
@@ -106,7 +160,14 @@ export default function Dashboard() {
           )}
         </Panel>
 
-        <Panel title="Low on stock" action={<Link to="/admin/products" className={panelLink}>All products</Link>}>
+        <Panel
+          title="Low on stock"
+          action={
+            <Link to="/admin/products?status=low" className={panelLink}>
+              Low stock list
+            </Link>
+          }
+        >
           {products.lowStock.length === 0 ? (
             <p className="px-5 py-8 text-sm text-ink-soft">
               Every product has more than {products.lowStockLimit} in stock.

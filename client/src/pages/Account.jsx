@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { addAddress, changePassword, deleteAddress, getAddresses, updateAddress, updateProfile } from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
+import { notify } from '../utils/notify.js'
 import useFetch from '../hooks/useFetch.js'
 import useForm from '../hooks/useForm.js'
 import { rules } from '../utils/validation.js'
@@ -15,16 +16,16 @@ import Spinner from '../components/Spinner.jsx'
 const MAX_ADDRESSES = 5
 
 const primaryButton =
-  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-clay px-5 text-sm font-medium text-white transition-colors hover:bg-clay-dark disabled:cursor-wait disabled:opacity-70'
+  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-clay px-5 text-sm font-medium text-white transition-colors hover:bg-clay-dark disabled:cursor-wait disabled:opacity-70'
 const secondaryButton =
-  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line px-4 text-sm font-medium transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-line px-4 text-sm font-medium transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-50'
 const textButton = 'min-h-10 cursor-pointer rounded-md px-2 text-sm font-medium transition-colors'
 
 // One bordered block per topic: heading and a line of help on top, the form below
 function Section({ title, description, children }) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className="rounded-2xl border border-line bg-white p-5 sm:p-7">
+    <section aria-labelledby={id} className="rounded-2xl border border-line bg-paper p-5 sm:p-7">
       <h2 id={id} className="font-display text-xl font-semibold">
         {title}
       </h2>
@@ -42,6 +43,7 @@ function useSaveState() {
     try {
       const notice = await task()
       setState({ busy: false, error: '', notice: notice || '' })
+      if (notice) notify.success(notice)
       return true
     } catch (err) {
       setState({ busy: false, error: err.message, notice: '' })
@@ -227,6 +229,7 @@ function AddressBook() {
     setChanged(list)
     setEditing(null)
     setNotice({ message, tone: 'success' })
+    notify.success(message)
   }
 
   async function saveAddress(values) {
@@ -375,7 +378,7 @@ export default function Account() {
   const { user } = useAuth()
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="font-display text-3xl font-semibold sm:text-4xl">Your account</h1>
+      <h1 className="font-display text-title font-medium">Your account</h1>
       <p className="mt-1 text-ink-soft">Logged in as {user.email}</p>
 
       <div className="mt-8 space-y-6">
